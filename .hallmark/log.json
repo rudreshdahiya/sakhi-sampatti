@@ -1,0 +1,29 @@
+[
+ {
+  "shape": "Narrative Workflow",
+  "theme": "specimen",
+  "axes": "light/high-contrast-serif/cool",
+  "hero": "Corridor",
+  "nav": "edge-aligned",
+  "footer": "colophon block",
+  "imagery": "product built",
+  "photos": [],
+  "entry": "app/page.tsx",
+  "fingerprint": "narrative/corridor/pinned-switcher-rows-statement-rows-form",
+  "sections": [
+   "hero",
+   "pinned",
+   "switcher",
+   "rows",
+   "statement+figures",
+   "rows",
+   "form",
+   "colophon"
+  ],
+  "signature": "the portfolio check working on the page, one finding in full",
+  "waived": [],
+  "prompt": "Women investing homepage for PL Capital: free portfolio check, four situation doors, approver answers, Hindi",
+  "date": "2026-11-28",
+  "mode": "build"
+ }
+]
