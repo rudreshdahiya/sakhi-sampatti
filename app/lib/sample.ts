@@ -22,82 +22,69 @@ export type Report = {
   others: Finding[];
 };
 
-const goalLines: Record<Lang, Record<Exclude<Goal, "">, Finding> & { none: Finding }> = {
-  en: {
-    parents: { title: "Your parents", body: "A statement can’t say which fund is for what. Tell an advisor what support you plan and when, and see how far these funds get you." },
-    business: { title: "Your business", body: "A statement can’t say which fund is for what. Tell an advisor what the business needs and when, and see how far these funds get you." },
-    home: { title: "Your own home", body: "A statement can’t say which fund is for what. Tell an advisor the amount and the year, and see how far these funds get you." },
-    education: { title: "Your children’s education", body: "A statement can’t say which fund is for what. Tell an advisor the amount and the year, and see how far these funds get you." },
-    retirement: { title: "Your retirement", body: "A statement can’t say which fund is for what. Tell an advisor when and how much, and see how far these funds get you." },
-    unsure: { title: "Your goals", body: "Not sure yet is common. An advisor can help you name one or two, then check these funds against them." },
-    none: { title: "Your goals", body: "A statement can’t see your goals. Tell us one, and the check measures your funds against it." },
-  },
-  hi: {
-    parents: { title: "माता-पिता", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को बताएँ आप कितनी मदद और कब सोच रही हैं, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
-    business: { title: "आपका बिज़नेस", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को बताएँ बिज़नेस को कितना और कब चाहिए, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
-    home: { title: "अपना घर", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को रक़म और साल बताएँ, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
-    education: { title: "बच्चों की पढ़ाई", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को रक़म और साल बताएँ, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
-    retirement: { title: "आपका रिटायरमेंट", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को कब और कितना बताएँ, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
-    unsure: { title: "आपके लक्ष्य", body: "अभी पक्का न होना आम है। सलाहकार एक-दो लक्ष्य तय करने में मदद कर सकते हैं, फिर इन फ़ंड को उनसे मिलाएँ।" },
-    none: { title: "आपके लक्ष्य", body: "स्टेटमेंट आपके लक्ष्य नहीं देख सकता। एक लक्ष्य बताइए, जाँच आपके फ़ंड को उससे मापेगी।" },
-  },
+type Pack = {
+  goalTitles: Record<Exclude<Goal, "">, string> & { none: string };
+  goalBody: string;
+  goalNone: string;
+  places: [string, string];
+  fund: string;
+  attention: { lead: Finding; questions: string[]; others: Finding[] };
+  healthy: { lead: Finding; others: Finding[] };
 };
 
-const reports: Record<Lang, Record<Report["kind"], Report>> = {
+const packs: Record<Lang, Pack> = {
   en: {
+    goalTitles: { home: "Your own home", parents: "Your parents", business: "Your business", retirement: "Your retirement", education: "Your children’s education", unsure: "Your goals", none: "Your goals" },
+    goalBody: "A statement can’t say which fund is for what. Tell an advisor the amount and the year, and see how far these funds get you.",
+    goalNone: "A statement can’t see your goals. Tell us one, and the check measures your funds against it.",
+    places: ["3 apps and a bank", "1 app"],
+    fund: "Large-cap fund",
     attention: {
-      kind: "attention",
-      funds: 6,
-      places: "3 apps and a bank",
-      value: 480000,
-      lead: {
-        title: "Three of your funds hold mostly the same stocks",
-        body: "Your three large-cap funds share most of their top holdings. You’re paying for three funds but getting about one fund’s spread.",
-      },
-      overlap: [
-        { fund: "Large-cap fund A", shared: 61 },
-        { fund: "Large-cap fund B", shared: 58 },
-        { fund: "Large-cap fund C", shared: 55 },
-      ],
-      questions: [
-        "Do I need all three large-cap funds?",
-        "Could those SIPs go to a goal with nothing set aside yet?",
-      ],
+      lead: { title: "Three of your funds hold mostly the same stocks", body: "Your three large-cap funds share most of their top holdings. You’re paying for three funds but getting about one fund’s spread." },
+      questions: ["Do I need all three large-cap funds?", "Could those SIPs go to a goal with nothing set aside yet?"],
       others: [
         { title: "Idle money", body: "A sum has sat in a liquid fund for over a year." },
         { title: "Concentration", body: "Four in ten rupees sit in one sector." },
       ],
     },
     healthy: {
-      kind: "healthy",
-      funds: 3,
-      places: "1 app",
-      value: 320000,
-      lead: {
-        title: "Your portfolio is in good shape",
-        body: "Three funds, little overlap, a sensible mix of types. You got the hard part right.",
-      },
+      lead: { title: "Your portfolio is in good shape", body: "Three funds, little overlap, a sensible mix of types. You got the hard part right." },
       others: [
         { title: "Tax", body: "Part of your SIP could count towards your tax saving." },
         { title: "One place", body: "See every fund and SIP on one page." },
       ],
     },
   },
-  hi: {
+  hg: {
+    goalTitles: { home: "Apna ghar", parents: "Aapke maata-pita", business: "Aapka business", retirement: "Aapka retirement", education: "Bachchon ki padhai", unsure: "Aapke goals", none: "Aapke goals" },
+    goalBody: "Statement nahin batata ki kaunsa fund kis cheez ke liye hai. Advisor ko rakam aur saal bataiye, aur dekhiye yeh funds kitni door le jaate hain.",
+    goalNone: "Statement aapke goals nahin dekh sakta. Ek goal bataiye, check aapke funds ko usse naapega.",
+    places: ["3 apps aur ek bank", "1 app"],
+    fund: "Large-cap fund",
     attention: {
-      kind: "attention",
-      funds: 6,
-      places: "3 ऐप और एक बैंक",
-      value: 480000,
-      lead: {
-        title: "आपके तीन फ़ंड में लगभग एक जैसे शेयर हैं",
-        body: "आपके तीनों लार्ज-कैप फ़ंड के ज़्यादातर बड़े शेयर एक ही हैं। आप तीन फ़ंड रखती हैं, पर फैलाव लगभग एक फ़ंड जितना है।",
-      },
-      overlap: [
-        { fund: "लार्ज-कैप फ़ंड A", shared: 61 },
-        { fund: "लार्ज-कैप फ़ंड B", shared: 58 },
-        { fund: "लार्ज-कैप फ़ंड C", shared: 55 },
+      lead: { title: "Aapke teen funds mein lagbhag ek jaise stocks hain", body: "Aapke teenon large-cap funds ke zyadatar bade stocks same hain. Aap teen funds ka pay kar rahi hain, par spread lagbhag ek fund jitna hai." },
+      questions: ["Kya mujhe teenon large-cap funds chahiye?", "Kya woh SIPs kisi aise goal mein ja sakti hain jiske liye abhi kuch nahin hai?"],
+      others: [
+        { title: "Khaali pada paisa", body: "Ek rakam ek saal se zyada se liquid fund mein padi hai." },
+        { title: "Ek jagah zyada", body: "Har das mein se chaar rupaye ek hi sector mein hain." },
       ],
+    },
+    healthy: {
+      lead: { title: "Aapka portfolio achhi haalat mein hai", body: "Teen funds, kam overlap, alag-alag type ka sahi mel. Mushkil kaam aapne sahi kiya." },
+      others: [
+        { title: "Tax", body: "Aapki SIP ka kuch hissa tax saving mein gina ja sakta hai." },
+        { title: "Ek jagah", body: "Har fund aur SIP ek page par." },
+      ],
+    },
+  },
+  hi: {
+    goalTitles: { home: "अपना घर", parents: "आपके माता-पिता", business: "आपका बिज़नेस", retirement: "आपका रिटायरमेंट", education: "बच्चों की पढ़ाई", unsure: "आपके लक्ष्य", none: "आपके लक्ष्य" },
+    goalBody: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को रक़म और साल बताएँ, और देखें ये फ़ंड कितनी दूर ले जाते हैं।",
+    goalNone: "स्टेटमेंट आपके लक्ष्य नहीं देख सकता। एक लक्ष्य बताइए, जाँच आपके फ़ंड को उससे मापेगी।",
+    places: ["3 ऐप और एक बैंक", "1 ऐप"],
+    fund: "लार्ज-कैप फ़ंड",
+    attention: {
+      lead: { title: "आपके तीन फ़ंड में लगभग एक जैसे शेयर हैं", body: "आपके तीनों लार्ज-कैप फ़ंड के ज़्यादातर बड़े शेयर एक ही हैं। आप तीन फ़ंड रखती हैं, पर फैलाव लगभग एक फ़ंड जितना है।" },
       questions: ["क्या मुझे तीनों लार्ज-कैप फ़ंड चाहिए?", "क्या वे SIP किसी ऐसे लक्ष्य में जा सकती हैं जिसके लिए अभी कुछ नहीं है?"],
       others: [
         { title: "खाली पड़ा पैसा", body: "एक रक़म एक साल से ज़्यादा से लिक्विड फ़ंड में पड़ी है।" },
@@ -105,26 +92,59 @@ const reports: Record<Lang, Record<Report["kind"], Report>> = {
       ],
     },
     healthy: {
-      kind: "healthy",
-      funds: 3,
-      places: "1 ऐप",
-      value: 320000,
-      lead: {
-        title: "आपका पोर्टफ़ोलियो अच्छी हालत में है",
-        body: "तीन फ़ंड, कम दोहराव, अलग-अलग तरह का सही मेल। मुश्किल काम आपने सही किया।",
-      },
+      lead: { title: "आपका पोर्टफ़ोलियो अच्छी हालत में है", body: "तीन फ़ंड, कम दोहराव, अलग-अलग तरह का सही मेल। मुश्किल काम आपने सही किया।" },
       others: [
         { title: "टैक्स", body: "आपकी SIP का कुछ हिस्सा टैक्स बचत में गिना जा सकता है।" },
         { title: "एक जगह", body: "हर फ़ंड और SIP एक पेज पर।" },
       ],
     },
   },
+  mr: {
+    goalTitles: { home: "तुमचं स्वतःचं घर", parents: "तुमचे आई-वडील", business: "तुमचा व्यवसाय", retirement: "तुमची निवृत्ती", education: "मुलांचं शिक्षण", unsure: "तुमची उद्दिष्टं", none: "तुमची उद्दिष्टं" },
+    goalBody: "स्टेटमेंट सांगत नाही की कोणता फंड कशासाठी आहे. सल्लागाराला रक्कम आणि वर्ष सांगा, आणि हे फंड किती पुढे नेतात ते पाहा.",
+    goalNone: "स्टेटमेंट तुमची उद्दिष्टं पाहू शकत नाही. एक उद्दिष्ट सांगा, तपासणी तुमचे फंड त्यावर मोजेल.",
+    places: ["3 अ‍ॅप्स आणि एक बँक", "1 अ‍ॅप"],
+    fund: "लार्ज-कॅप फंड",
+    attention: {
+      lead: { title: "तुमच्या तीन फंडांमध्ये जवळजवळ सारखेच शेअर्स आहेत", body: "तुमच्या तिन्ही लार्ज-कॅप फंडांचे बहुतेक मोठे शेअर्स सारखेच आहेत. तुम्ही तीन फंडांचे पैसे देता, पण विविधता जवळजवळ एका फंडाइतकीच." },
+      questions: ["मला तिन्ही लार्ज-कॅप फंड हवेत का?", "त्या SIP ज्या उद्दिष्टासाठी अजून काहीच नाही तिकडे वळवता येतील का?"],
+      others: [
+        { title: "पडून असलेले पैसे", body: "एक रक्कम वर्षाहून जास्त काळ लिक्विड फंडात पडून आहे." },
+        { title: "एकाच ठिकाणी जास्त", body: "दहापैकी चार रुपये एकाच क्षेत्रात आहेत." },
+      ],
+    },
+    healthy: {
+      lead: { title: "तुमचा पोर्टफोलिओ चांगल्या स्थितीत आहे", body: "तीन फंड, कमी पुनरावृत्ती, प्रकारांचं योग्य मिश्रण. अवघड भाग तुम्ही बरोबर केलात." },
+      others: [
+        { title: "कर", body: "तुमच्या SIP चा काही भाग कर बचतीत गणला जाऊ शकतो." },
+        { title: "एकाच ठिकाणी", body: "प्रत्येक फंड आणि SIP एका पानावर." },
+      ],
+    },
+  },
 };
 
 export function sampleReport(pan: string, lang: Lang, goal: Goal = ""): Report {
-  const base = reports[lang][pan.endsWith("H") ? "healthy" : "attention"];
-  const g = goalLines[lang][goal || "none"];
-  return { ...base, others: [g, ...base.others] };
+  const p = packs[lang];
+  const goalLine: Finding = goal
+    ? { title: p.goalTitles[goal], body: goal === "unsure" ? p.goalNone : p.goalBody }
+    : { title: p.goalTitles.none, body: p.goalNone };
+  if (pan.endsWith("H")) {
+    return { kind: "healthy", funds: 3, places: p.places[1], value: 320000, lead: p.healthy.lead, others: [goalLine, ...p.healthy.others] };
+  }
+  return {
+    kind: "attention",
+    funds: 6,
+    places: p.places[0],
+    value: 480000,
+    lead: p.attention.lead,
+    overlap: [
+      { fund: `${p.fund} A`, shared: 61 },
+      { fund: `${p.fund} B`, shared: 58 },
+      { fund: `${p.fund} C`, shared: 55 },
+    ],
+    questions: p.attention.questions,
+    others: [goalLine, ...p.attention.others],
+  };
 }
 
 export function maskMobile(m: string) {
@@ -133,6 +153,10 @@ export function maskMobile(m: string) {
 
 export function asGoal(v: unknown): Goal {
   return (GOALS as readonly string[]).includes(String(v)) ? (v as Goal) : "";
+}
+
+export function asLang(v: unknown): Lang {
+  return v === "hg" || v === "hi" || v === "mr" ? v : "en";
 }
 
 /** Stateless demo token so the flow works across serverless instances. Not a security mechanism. */

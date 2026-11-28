@@ -1,89 +1,138 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { copy, fmt, pickLang, reasoning, spaceTestLabels, type Lang } from "@/app/lib/copy";
+import { cookies, headers } from "next/headers";
+import { LANGS, copy, isDeva, pickLang, reasoning, spaceTestLabels, type Lang } from "@/app/lib/copy";
 import { sampleReport } from "@/app/lib/sample";
-import PortfolioCheck from "@/app/components/PortfolioCheck";
-import Doors from "@/app/components/Doors";
-import CallbackForm from "@/app/components/CallbackForm";
-import ShareButton from "@/app/components/ShareButton";
-import StickyBar from "@/app/components/StickyBar";
 import HeroChat from "@/app/components/HeroChat";
+import QuickReply from "@/app/components/QuickReply";
+import ReelStrip from "@/app/components/ReelStrip";
+import PortfolioCheck from "@/app/components/PortfolioCheck";
+import CompareCards from "@/app/components/CompareCards";
+import CallbackForm from "@/app/components/CallbackForm";
+import { AdvisorCard, KycActions, SheetButton } from "@/app/components/SectionActions";
+import SheetHost from "@/app/components/SheetHost";
+import StickyBar from "@/app/components/StickyBar";
+import { LangPrompt, ThemeSwitch } from "@/app/components/Prefs";
 
-// Language, source and the reasoning toggle all come from the request, so the route renders per request.
+// Language, source, saved choices and the reasoning toggle all come from the request.
 export const instant = false;
 
 type Search = { [key: string]: string | string[] | undefined };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
+async function resolveLang(sp: Search) {
+  const saved = (await cookies()).get("sakhi-lang")?.value;
+  return pickLang(one(sp.lang), saved, (await headers()).get("accept-language"));
+}
+
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
-  const sp = (await searchParams) as Search;
-  const lang = pickLang(one(sp.lang), (await headers()).get("accept-language"));
+  const lang = await resolveLang((await searchParams) as Search);
   return { title: copy[lang].meta.title, description: copy[lang].meta.description };
 }
+
+const WORDMARK: Record<Lang, string> = { en: "Sakhi Sampatti", hg: "Sakhi Sampatti", hi: "सखी संपत्ति", mr: "सखी संपत्ती" };
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const sp = (await searchParams) as Search;
   const h = await headers();
-  const lang: Lang = pickLang(one(sp.lang), h.get("accept-language"));
+  const lang: Lang = await resolveLang(sp);
   const t = copy[lang];
   const why = one(sp.why) === "1";
-  // A referrer's name shows only when the share flow set it with her consent (PRD § 5.4).
-  const by = one(sp.from) === "friend" ? one(sp.by)?.replace(/[^\p{L}\s.'-]/gu, "").slice(0, 40) : undefined;
+  const htmlLang = LANGS.find((l) => l.code === lang)!.htmlLang;
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host") ?? "localhost:3000"}`;
-  const shareUrl = `${origin}/${lang === "hi" ? "?lang=hi" : ""}`;
+  const shareUrl = `${origin}/${lang === "en" ? "" : `?lang=${lang}`}`;
   const sample = sampleReport("ABCDE1234F", lang);
 
   const href = (next: Partial<Record<"lang" | "why", string | null>>) => {
     const p = new URLSearchParams();
-    const merged = { lang: one(sp.lang) ?? null, why: why ? "1" : null, from: one(sp.from) ?? null, by: one(sp.by) ?? null, ...next };
+    const merged = { lang: one(sp.lang) ?? null, why: why ? "1" : null, ...next };
     for (const [k, v] of Object.entries(merged)) if (v) p.set(k, v);
     const s = p.toString();
     return s ? `/?${s}` : "/";
   };
 
   return (
-    <div lang={lang} className={why ? "page page--why" : "page"}>
+    <div lang={htmlLang} className={`page${why ? " page--why" : ""}${isDeva(lang) ? " deva" : ""}`}>
       <a className="skip" href="#main">Skip to content</a>
 
       <header className="nav">
         <div className="container nav__inner">
-          <a className="wordmark" href={href({})} aria-label={t.nav.home}>Sakhi</a>
-          <nav className="nav__links" aria-label="Site">
-            <div className="lang" role="group" aria-label={t.nav.language}>
-              <a href={href({ lang: "en" })} aria-current={lang === "en" ? "true" : undefined} lang="en" aria-label="English">
-                <span className="long">English</span><span className="short" aria-hidden="true">EN</span>
-              </a>
-              <a href={href({ lang: "hi" })} aria-current={lang === "hi" ? "true" : undefined} lang="hi" aria-label="हिन्दी">
-                <span className="long">हिन्दी</span><span className="short" aria-hidden="true">हि</span>
-              </a>
-            </div>
+          <a className="wordmark" href={href({})} aria-label={t.nav.home}>{WORDMARK[lang]}</a>
+          <div className="nav__links">
+            <SheetButton name="ask" className="btn btn--quiet btn--nav nav__desk">{t.nav.ask}</SheetButton>
+            <SheetButton name="share" className="btn btn--quiet btn--nav nav__desk">{t.nav.share}</SheetButton>
             <a className="why-toggle" href={href({ why: why ? null : "1" })} data-on={why ? "true" : undefined} data-event="why-toggle">
               <span className="long">{why ? t.nav.whyOff : t.nav.whyOn}</span>
               <span className="short" aria-hidden="true">{t.nav.whyShort}</span>
             </a>
-            <a className="btn btn--quiet btn--nav" href="#help" data-event="nav-talk">{t.nav.talk}</a>
-          </nav>
+            <details className="settings">
+              <summary className="settings__btn" aria-label={t.nav.settings}>
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+              </summary>
+              <div className="settings__panel">
+                <div className="settings__group" role="group" aria-label={t.nav.language}>
+                  <p className="settings__legend">{t.nav.language}</p>
+                  <div className="settings__langs">
+                    {LANGS.map((l) => (
+                      <a key={l.code} href={href({ lang: l.code })} lang={l.htmlLang} aria-current={lang === l.code ? "true" : undefined}>{l.label}</a>
+                    ))}
+                  </div>
+                </div>
+                <ThemeSwitch t={t.nav} />
+              </div>
+            </details>
+          </div>
         </div>
       </header>
 
+      <LangPrompt lang={lang} explicit={one(sp.lang) !== undefined} />
+
       <main id="main">
         <section className="hero" aria-labelledby="hero-head">
-          {/* Desktop: text left, chat right. Phone: headline, chat, then the button, all on the first screen. */}
           <div className="container hero__inner">
             <h1 id="hero-head" className="hero__head">{t.hero.head}</h1>
-            <p className="lead hero__lead">{by ? `${fmt(t.hero.sentBy, by)} ` : ""}{t.hero.lead}</p>
             <HeroChat t={t.hero} />
+            <p className="hero__line">{t.hero.line}</p>
             <div className="hero__actions">
               <a className="btn btn--primary" href="#check" data-event="hero-check">{t.hero.primary}</a>
-              <a className="btn btn--quiet" href="#doors" data-event="hero-doors">{t.hero.secondary}</a>
+              <a className="btn btn--quiet" href="#where" data-event="hero-where">{t.hero.secondary}</a>
             </div>
             <p className="hero__terms">{t.hero.terms}</p>
           </div>
           <div className="container"><Why on={why} k="hero" /></div>
         </section>
 
-        <section className="stage stage--check" id="check" aria-labelledby="check-head">
+        <section className="where" id="where" aria-label={t.quick.q}>
           <div className="container">
+            <QuickReply t={t.quick} />
+            <Why on={why} k="quick" />
+          </div>
+        </section>
+
+        <section className="stage" id="watch" aria-labelledby="watch-head">
+          <div className="container stage__inner">
+            <h2 id="watch-head">{t.s1.head}</h2>
+            <Why on={why} k="watch" />
+            <div className="stage__body stage__body--split">
+              <div>
+                <p className="journey__label">{t.s1.journeyLabel}</p>
+                <ol className="journey">
+                  {t.s1.journey.map(([title, body]) => (
+                    <li key={title}><b>{title}</b><span>{body}</span></li>
+                  ))}
+                </ol>
+              </div>
+              <div className="stage__side">
+                <ReelStrip t={t.s1} />
+                <p className="proof"><b>{t.s1.proof}</b> <small>{t.s1.proofSource}</small></p>
+                <KycActions t={t.s1} />
+              </div>
+            </div>
+            <p className="result">{t.s1.end}</p>
+          </div>
+        </section>
+
+        <section className="stage stage--check" id="check" aria-labelledby="check-head">
+          <div className="container stage__inner">
             <h2 id="check-head">{t.check.head}</h2>
             <Why on={why} k="check" />
             <div className="checkgrid">
@@ -99,69 +148,54 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 ))}
               </ol>
             </div>
+            <p className="result">{t.check.end}</p>
           </div>
         </section>
 
-        <section className="stage stage--doors" id="doors" aria-labelledby="doors-head">
-          <div className="container">
-            <h2 id="doors-head">{t.doors.head}</h2>
-            <Why on={why} k="doors" />
-            <Doors t={t.doors} help={t.help} check={t.check} compare={t.compare} lang={lang} shareUrl={shareUrl} sample={sample} why={why} />
+        <section className="stage" id="talk" aria-labelledby="talk-head">
+          <div className="container stage__inner">
+            <h2 id="talk-head">{t.s3.head}</h2>
+            <Why on={why} k="talk" />
+            <CompareCards t={t.s3.compare} start={1} />
+            <AdvisorCard t={t.s3.advisor} book={t.s3.book} />
+            <p className="result">{t.s3.end}</p>
           </div>
         </section>
 
-        <section className="stage stage--trust" id="trust" aria-labelledby="trust-head">
-          <div className="container trust">
-            <div className="trust__head">
-              <h2 id="trust-head">{t.trust.head}</h2>
-              <p className="trust__approver">{t.trust.approver}</p>
-              <ShareButton label={t.trust.share} text={t.trust.shareText} url={shareUrl} copied={t.trust.copied} />
+        <section className="stage stage--private" id="private" aria-labelledby="private-head">
+          <div className="container stage__inner">
+            <h2 id="private-head">{t.s4.head}</h2>
+            <Why on={why} k="private" />
+            <div className="stage__body stage__body--split">
+              <p className="lead private__body">{t.s4.body}</p>
+              <CallbackForm t={t.form} kind="private" />
             </div>
-            <dl className="rows">
-              {t.trust.rows.map((r) => (
-                <div key={r.q}>
-                  <dt>{r.q}</dt>
-                  <dd>
-                    {r.a}
-                    {"slot" in r && r.slot ? <> <span className="fill" data-fill={r.q}>{r.slot}</span></> : null}
-                    {"href" in r && r.href ? <> <a className="textlink" href={r.href} target="_blank" rel="noopener">{r.link}</a></> : null}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="trust__why"><Why on={why} k="trust" /></div>
-          </div>
-        </section>
-
-        <section className="stage stage--help" id="help" aria-labelledby="help-head">
-          <div className="container help">
-            <div className="help__head">
-              <h2 id="help-head">{t.help.head}</h2>
-              <p className="lead">{t.help.lead}</p>
-              <a className="help__close textlink" href="#sheet-closed">{t.help.close}</a>
-            </div>
-            <CallbackForm t={t.help} />
-            <div className="help__why"><Why on={why} k="help" /></div>
+            <p className="result">{t.s4.end}</p>
           </div>
         </section>
       </main>
 
       <footer className="colophon">
         <div className="container colophon__inner">
-          <p className="wordmark wordmark--foot">Sakhi</p>
+          <p className="wordmark wordmark--foot">{WORDMARK[lang]}</p>
           <p>{t.footer.about}</p>
+          <p className="colophon__regs">
+            {t.footer.regs[0]}
+            <br />
+            {t.footer.regs[1]}
+          </p>
           <p className="colophon__risk">{t.footer.risk}</p>
           <p className="colophon__sources">
             {t.footer.sources}:{" "}
             <a href="https://www.amfiindia.com/uploads/AMFI_Factbook2026_14b34a6447.pdf">AMFI-CRISIL Factbook 2026</a>,{" "}
             <a href="https://www.sebi.gov.in/sebi_data/commondocs/jan-2026/Investor%20Survey%202025%20Main%20Report.pdf">SEBI Investor Survey 2025</a>,{" "}
-            <a href="https://www.dbs.com/women-and-finance/assets/images/pdf/DBS%20Bank%20India-CRISIL_Women%20and%20Finance%20report.pdf">DBS-CRISIL Women and Finance</a>,{" "}
-            <a href="https://www.livemint.com/money/personal-finance/mutual-fund-returns-fall-sip-exits-rise-study-explains-why-regular-plan-investors-hold-on-longer-than-direct-ones-11795674358082.html">Mint, Nov 2026</a>.
+            <a href="https://www.dbs.com/women-and-finance/assets/images/pdf/DBS%20Bank%20India-CRISIL_Women%20and%20Finance%20report.pdf">DBS-CRISIL Women and Finance</a>.
           </p>
         </div>
       </footer>
 
-      <StickyBar t={t.bar} sheet={t.sheet} doors={t.doors.tabs} shareUrl={shareUrl} shareText={t.trust.shareText} />
+      <SheetHost ask={t.ask} share={t.share} form={t.form} shareUrl={shareUrl} />
+      <StickyBar t={t.bar} />
     </div>
   );
 }

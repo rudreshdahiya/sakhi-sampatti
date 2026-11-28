@@ -1,6 +1,6 @@
-# PRD: Women's Investing Homepage (prototype)
+# PRD: Sakhi Sampatti, a women's investing homepage (prototype)
 
-Working name: **Sakhi** (a placeholder, see Open questions) · Owner: @rudresh · Draft v0.4, 28 Nov 2026 (voice: recognise her skill, then extend it)
+Name: **Sakhi Sampatti** (सखी संपत्ति; Marathi सखी संपत्ती) · Owner: @rudresh · Draft v0.5, 28 Nov 2026 ("I figured it out": four sections, Ask and Share sheets, four languages, themes)
 Source of truth for the reasoning: *Women's Investing Homepage, Core Reasoning Doc* (28 Nov 2026). This PRD turns that reasoning into what the prototype must do.
 
 ---
@@ -150,6 +150,29 @@ Rules for every line:
 
 The hero chat keeps the friend but changes the ending: she asks once, he is kind but busy, and the last bubble is hers, "Got it, I'll sort it out": independence, not a rebuke.
 
+### 5.10 Structure v0.5: "I figured it out"
+
+The whole page is one story: she figured it out. Mobile first at 375px; each section is one idea and one action, and ends on her own result line.
+
+| Block | What it holds | Her action | Result line |
+| --- | --- | --- | --- |
+| Hero | Headline; chat with "Rohit, office" (kind, too busy: "haha sure, let me check later 😅 back to back reviews"); her last bubble "Got it, I figured it out."; line "You can figure your money out. Right here, on your own." | See my funds | – |
+| Where are you? | Quick reply with four chips; a tap scrolls to the section and is remembered (localStorage, wrapped in try/catch) | Pick one | – |
+| S1 watch | Money journey: your bank → fund house via the exchange → units in your PAN folio with CAMS/KFintech → back only to your verified bank. Reel strip (9:16 posters, 82% wide, play on tap, no autoplay; placeholders until videos exist). "1.6 crore women in India already invest in mutual funds" (AMFI) | Start my KYC / Remind me | Now you know exactly where your money goes. |
+| S2 check | The check; report header "Here's what you found"; "Sample data for this prototype" | See my funds (OTP) | Now you can explain your own funds, line by line. |
+| S3 talk | MF vs PMS vs AIF swipe cards (sample figures, labelled); sample advisor card with photo slot, role, languages and "Prefer a woman advisor" (recorded, never promised) | Book a call | You know what you need. Now pick who does the work. |
+| S4 private | "When women enter wealth offices, advisors often address their husbands, brothers or fathers. Your brief comes directly to you." | Request a private call | Your money, your brief, your decision. |
+
+**Bottom bar (phones):** Ask | the chosen section's action (Start my KYC / See my funds / Book a call / Request a private call; default See my funds) | Share with someone you trust. Shown only after the hero's main button scrolls out of view; steps aside inside forms.
+
+**Ask sheet:** Type / Voice note (recorded in the browser, not sent in the prototype) / Call me with time slots; FAQs incl. joint bank account and nominee, flagged "sample answers, pending compliance review".
+
+**Share sheet:** "She checked this herself" plus four approver answers, incl. "Can anyone else withdraw or redirect her savings? No, only to the verified bank in her name." Native share, with WhatsApp and copy as fallbacks.
+
+**Language and display:** English, Hinglish, हिंदी, मराठी (cookie remembers an explicit choice); on a first visit with an English device and no saved choice, a one-time prompt "हिंदी में पढ़ना पसंद करेंगी?". Theme Light / Dark / Auto, applied before paint.
+
+**Rules kept:** registration numbers stay placeholders ("ARN-XXXXXX (sample)"); no "switch to direct" pitch anywhere; tap states on every tappable element; peek-ahead on carousels; primary actions in the thumb zone.
+
 ## 6. Experience principles (from the reasoning doc)
 
 Speak to her, never down; her language, spoken style; value before any ask; trust as proof she can check, not scale; design for the approver; rehearse the bank step; nothing to download; honest about regular plans; never knock a competitor.
@@ -209,7 +232,7 @@ Prototype instrumentation: `data-event` attributes on every ask so analytics can
 
 ## 11. Open questions
 
-1. Product name and hero line (working: "Sakhi"; "Not sure your investments are working?").
+1. ~~Product name~~ Decided: Sakhi Sampatti. Trademark and domain checks still to do.
 2. Which regional languages after Hindi, from actual usage (candidates: Marathi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Odia).
 3. Lead with the honest cost of regular plans, or stay quiet? Current position: be honest, in rupees.
 4. PL's registration numbers (SEBI PMS, AMFI ARN) for the proof block: needed from PL.

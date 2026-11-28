@@ -1,30 +1,37 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import type { Copy } from "@/app/lib/copy";
 
-type Kind = "call" | "whatsapp" | "remind" | "private";
+type Kind = "call" | "remind" | "advisor" | "private";
 const MOBILE_RE = /^[6-9][0-9]{9}$/;
-const LANGS = ["English", "हिन्दी", "मराठी", "ગુજરાતી", "বাংলা", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "ଓଡ଼ିଆ"];
 
-export default function CallbackForm({ t, fixedKind, compact }: { t: Copy["help"]; fixedKind?: Kind; compact?: boolean }) {
+/**
+ * A consented call request. With `slots`, she picks a time first (the Ask sheet); without, it is
+ * the short private-call form (S4). Posts to a prototype endpoint that stores nothing, and says so.
+ */
+export default function CallbackForm({
+  t,
+  kind,
+  slots,
+  slotsLabel,
+}: {
+  t: Copy["form"];
+  kind: Kind;
+  slots?: string[];
+  slotsLabel?: string;
+}) {
   const id = useId();
-  const [kind, setKind] = useState<Kind>(fixedKind ?? "call");
+  const [slot, setSlot] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ text: string; field?: "mobile" | "consent" } | null>(null);
-
-  useEffect(() => {
-    if (fixedKind) return;
-    const on = (e: Event) => setKind((e as CustomEvent<Kind>).detail);
-    window.addEventListener("sakhi:kind", on);
-    return () => window.removeEventListener("sakhi:kind", on);
-  }, [fixedKind]);
+  const [msg, setMsg] = useState<{ text: string; field?: "mobile" | "consent" | "slot" } | null>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const mobile = String(f.get("mobile") ?? "").replace(/\D/g, "");
     const consent = f.get("consent") === "on";
+    if (slots && !slot) return fail("slot", t.slotError);
     if (!MOBILE_RE.test(mobile)) return fail("mobile", t.mobileError);
     if (!consent) return fail("consent", t.consentError);
     setBusy(true);
@@ -33,7 +40,7 @@ export default function CallbackForm({ t, fixedKind, compact }: { t: Copy["help"
       const res = await fetch("/api/callback", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: f.get("name"), mobile, language: f.get("language"), kind, consent }),
+        body: JSON.stringify({ name: f.get("name"), mobile, kind, slot, consent }),
       });
       setMsg({ text: res.ok ? t.done : t.network });
     } catch {
@@ -43,27 +50,21 @@ export default function CallbackForm({ t, fixedKind, compact }: { t: Copy["help"
     }
   }
 
-  function fail(field: "mobile" | "consent", text: string) {
+  function fail(field: "mobile" | "consent" | "slot", text: string) {
     setMsg({ text, field });
     requestAnimationFrame(() => document.getElementById(`${id}-${field}`)?.focus());
   }
 
-  const kinds: [Kind, string][] = [
-    ["call", t.call],
-    ["whatsapp", t.whatsapp],
-    ["remind", t.remind],
-  ];
-
   return (
-    <form className={compact ? "callback callback--compact" : "callback"} onSubmit={onSubmit} noValidate data-event={`callback-${kind}`}>
-      {!fixedKind && (
-        <fieldset className="field">
-          <legend className="visually-hidden">{t.kind}</legend>
-          <div className="seg seg--stack">
-            {kinds.map(([k, label]) => (
-              <span key={k}>
-                <input type="radio" name="kind" id={`${id}-k-${k}`} value={k} checked={kind === k} onChange={() => setKind(k)} />
-                <label htmlFor={`${id}-k-${k}`}>{label}</label>
+    <form className="callback" onSubmit={onSubmit} noValidate data-event={`callback-${kind}`}>
+      {slots && (
+        <fieldset className="field" id={`${id}-slot`} tabIndex={-1}>
+          <legend>{slotsLabel}</legend>
+          <div className="chips">
+            {slots.map((s, i) => (
+              <span key={s}>
+                <input type="radio" name="slot" id={`${id}-s${i}`} value={s} checked={slot === s} onChange={() => setSlot(s)} />
+                <label className="chip" htmlFor={`${id}-s${i}`}>{s}</label>
               </span>
             ))}
           </div>
@@ -88,14 +89,6 @@ export default function CallbackForm({ t, fixedKind, compact }: { t: Copy["help"
             aria-describedby={msg?.field === "mobile" ? `${id}-msg` : undefined}
           />
         </div>
-        {!compact && (
-          <div className="field">
-            <label htmlFor={`${id}-language`}>{t.language}</label>
-            <select id={`${id}-language`} name="language" className="input">
-              {LANGS.map((l) => <option key={l}>{l}</option>)}
-            </select>
-          </div>
-        )}
       </div>
       <label className="tick">
         <input
@@ -108,7 +101,7 @@ export default function CallbackForm({ t, fixedKind, compact }: { t: Copy["help"
         <span>{t.consent}</span>
       </label>
       <button className="btn" type="submit" disabled={busy} aria-busy={busy || undefined}>
-        {busy ? t.sending : fixedKind === "private" ? t.private : t.submit}
+        {busy ? t.sending : kind === "private" ? t.private : t.submit}
       </button>
       <p className="callback__msg" id={`${id}-msg`} aria-live="polite">{msg?.text}</p>
     </form>

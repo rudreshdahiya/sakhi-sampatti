@@ -4,11 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { fmt, type Copy } from "@/app/lib/copy";
 
+type Compare = Copy["s3"]["compare"];
+
 /**
  * Mutual fund vs PMS vs AIF, as swipe cards. Each card is ~82% of the viewport so the next one
  * peeks in from the right (she can see there is more). Without JavaScript the row scrolls natively.
  */
-export default function CompareCards({ t, start = 0 }: { t: Copy["compare"]; start?: number }) {
+export default function CompareCards({ t, start = 0 }: { t: Compare; start?: number }) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", loop: false, startIndex: start, containScroll: "trimSnaps" });
   const [index, setIndex] = useState(start);
   const [canPrev, setCanPrev] = useState(start > 0);
@@ -54,6 +56,7 @@ export default function CompareCards({ t, start = 0 }: { t: Copy["compare"]; sta
           ))}
         </div>
       </div>
+      <p className="compare__note">{t.note}</p>
     </section>
   );
 }

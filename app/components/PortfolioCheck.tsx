@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { fmt, type Copy, type Lang } from "@/app/lib/copy";
 import type { Report } from "@/app/lib/sample";
+import { openSheet } from "@/app/lib/events";
 
 type Step =
   | { name: "preview" }
@@ -253,15 +254,16 @@ function ReportView({
   const referral = `https://wa.me/?text=${encodeURIComponent(shareUrl + (shareUrl.includes("?") ? "&" : "?") + "from=friend")}`;
 
   return (
-    <article className="report" aria-label={fmt(t.sample, pan)}>
-      <p className="report__sample">{fmt(t.sample, pan)}</p>
+    <article className="report" aria-labelledby={`report-head-${pan}`}>
+      <h3 className="report__head" id={`report-head-${pan}`}>{t.head}</h3>
+      <p className="report__sample">{t.sample} ({pan})</p>
       <dl className="report__facts">
         <div><dt>{t.funds}</dt><dd className="num">{report.funds}</dd></div>
         <div><dt>{t.places}</dt><dd>{report.places}</dd></div>
         <div><dt>{t.value}</dt><dd className="num">{inr.format(report.value)}</dd></div>
       </dl>
 
-      <h3 className="report__lead">{report.lead.title}</h3>
+      <h4 className="report__lead">{report.lead.title}</h4>
       <p>{report.lead.body}</p>
       {report.overlap && <Overlap rows={report.overlap} caption={report.lead.title} />}
 
@@ -284,7 +286,6 @@ function ReportView({
 
       <div className="report__cost">
         <p>{fmt(t.cost, inr.format(report.value), inr.format(Math.round(report.value * 0.01)))}</p>
-        <p className="report__note">{t.costWhy}</p>
       </div>
 
       {opened ? (
@@ -295,7 +296,7 @@ function ReportView({
       ) : report.kind === "attention" ? (
         <div className="check__row">
           <button className="btn" type="button" onClick={onOpen} data-event="account-open">{t.open}</button>
-          <a className="btn btn--quiet" href="#help" data-event="advisor-from-report">{t.advisor}</a>
+          <button className="btn btn--quiet" type="button" onClick={() => openSheet({ name: "ask", tab: "call", kind: "advisor" })} data-event="advisor-from-report">{t.advisor}</button>
         </div>
       ) : (
         <div className="report__open">
