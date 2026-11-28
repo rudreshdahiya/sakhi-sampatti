@@ -1,7 +1,7 @@
 // Small client-side event bus between the islands on the page (sheets, bar, quick reply).
 import type { Section } from "./copy";
 
-export type SheetName = "ask" | "share";
+export type SheetName = "ask" | "share" | "paths";
 export type AskTab = "type" | "voice" | "call";
 export type SheetDetail = { name: SheetName; tab?: AskTab; kind?: "call" | "remind" | "advisor" | "private" };
 
@@ -14,14 +14,37 @@ const KEY = "sakhi-section";
 /** Remembers her quick-reply choice. Storage can be blocked (private mode, in-app browsers): never throw. */
 let memory: Section | null = null;
 
-export function saveSection(s: Section) {
-  memory = s;
-  // Set on <html> right away, so the chosen section is visible before the browser scrolls to it.
-  document.documentElement.dataset.section = s;
+function apply(s: Section | null) {
+  if (s) document.documentElement.dataset.section = s;
+  else delete document.documentElement.dataset.section;
   try {
-    localStorage.setItem(KEY, s);
+    if (s) localStorage.setItem(KEY, s);
+    else localStorage.removeItem(KEY);
   } catch {}
-  window.dispatchEvent(new CustomEvent<Section>("sakhi:section", { detail: s }));
+  window.dispatchEvent(new CustomEvent<Section | null>("sakhi:section", { detail: s }));
+}
+
+/**
+ * Her path. Choosing one folds the story and picker away and her section fills the screen;
+ * `null` brings them back. The swap is a short cross-fade where the browser supports view transitions.
+ */
+export function saveSection(s: Section | null, scroll: "top" | "where" | "none" = "none") {
+  memory = s;
+  const after = () => {
+    if (scroll === "top") window.scrollTo({ top: 0 });
+    if (scroll === "where") document.getElementById("where")?.scrollIntoView({ block: "start" });
+  };
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (doc.startViewTransition && !still && (document.documentElement.dataset.section ?? null) !== s) {
+    doc.startViewTransition(() => {
+      apply(s);
+      after();
+    });
+  } else {
+    apply(s);
+    after();
+  }
 }
 
 export function readSection(): Section | null {

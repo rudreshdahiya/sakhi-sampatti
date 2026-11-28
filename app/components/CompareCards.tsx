@@ -7,14 +7,15 @@ import { fmt, type Copy } from "@/app/lib/copy";
 type Compare = Copy["s3"]["compare"];
 
 /**
- * Mutual fund vs PMS vs AIF, as swipe cards. Each card is ~82% of the viewport so the next one
+ * Mutual fund vs PMS vs AIF. On phones, swipe cards; from 60rem all three sit side by side (no carousel).
+ * As swipe cards: Each card is ~82% of the viewport so the next one
  * peeks in from the right (she can see there is more). Without JavaScript the row scrolls natively.
  */
 // The four rows that decide fit; withdrawing and fees live in the full comparison an advisor walks through.
 const KEY_ROWS = [0, 1, 2, 5];
 
 export default function CompareCards({ t, start = 0 }: { t: Compare; start?: number }) {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", loop: false, startIndex: start, containScroll: "trimSnaps" });
+  const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", loop: false, startIndex: start, containScroll: "trimSnaps", breakpoints: { "(min-width: 60rem)": { active: false } } });
   const [index, setIndex] = useState(start);
   const [canPrev, setCanPrev] = useState(start > 0);
   const [canNext, setCanNext] = useState(start < t.cards.length - 1);

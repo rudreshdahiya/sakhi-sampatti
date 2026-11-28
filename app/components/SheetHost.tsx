@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Copy, Lang } from "@/app/lib/copy";
 import type { AskTab, SheetDetail } from "@/app/lib/events";
 import { MicPill, Segment } from "@/app/components/ui";
+import { PathCards } from "./QuickReply";
 import CallbackForm from "./CallbackForm";
 import Sheet from "./Sheet";
 
@@ -11,7 +12,7 @@ type Msg = { role: "user" | "assistant"; content: string; failed?: boolean };
 const MAX_NOTE_MS = 30_000; // Sarvam's sync speech-to-text takes up to 30 seconds.
 
 /** One host for the two sheets, opened from the bottom bar, the nav and section actions. */
-export default function SheetHost({ ask, share, form, shareUrl, lang }: { ask: Copy["ask"]; share: Copy["share"]; form: Copy["form"]; shareUrl: string; lang: Lang }) {
+export default function SheetHost({ ask, share, form, quick, shareUrl, lang }: { ask: Copy["ask"]; share: Copy["share"]; form: Copy["form"]; quick: Copy["quick"]; shareUrl: string; lang: Lang }) {
   const [open, setOpen] = useState<SheetDetail | null>(null);
   // The conversation lives here, so closing and reopening the sheet keeps it.
   const [chat, setChat] = useState<Msg[]>([]);
@@ -24,6 +25,13 @@ export default function SheetHost({ ask, share, form, shareUrl, lang }: { ask: C
   }, []);
 
   if (!open) return null;
+  if (open.name === "paths") {
+    return (
+      <Sheet title={quick.q} closeLabel={ask.close} onClose={close}>
+        <PathCards t={quick} onPick={close} compact />
+      </Sheet>
+    );
+  }
   if (open.name === "share") {
     return (
       <Sheet title={share.title} closeLabel={share.close} onClose={close}>

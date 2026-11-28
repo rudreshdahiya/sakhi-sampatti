@@ -3,13 +3,13 @@ import { cookies, headers } from "next/headers";
 import { LANGS, copy, isDeva, pickLang, type Lang } from "@/app/lib/copy";
 import { sampleReport } from "@/app/lib/sample";
 import HeroChat from "@/app/components/HeroChat";
-import QuickReply from "@/app/components/QuickReply";
+import QuickReply, { PathBar } from "@/app/components/QuickReply";
 import ReelStrip from "@/app/components/ReelStrip";
 import PortfolioCheck from "@/app/components/PortfolioCheck";
 import CompareCards from "@/app/components/CompareCards";
 import { AdvisorCard, KycActions, PrivateAction, SheetButton } from "@/app/components/SectionActions";
 import SheetHost from "@/app/components/SheetHost";
-import StickyBar from "@/app/components/StickyBar";
+import TabBar from "@/app/components/StickyBar";
 import { LangPrompt, ThemeSwitch } from "@/app/components/Prefs";
 
 // Language, source and saved choices come from the request.
@@ -82,23 +82,21 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <LangPrompt lang={lang} explicit={one(sp.lang) !== undefined} />
 
       <main id="main">
+        {/* Home: the story, then her choice. Folds away once she picks a path. */}
         <section className="hero" aria-labelledby="hero-head">
           <div className="container hero__inner">
-            <h1 id="hero-head" className="hero__head">{t.hero.head}</h1>
-            <HeroChat t={t.hero} />
-            <p className="hero__line">{t.hero.line}</p>
-            <div className="hero__actions">
-              <a className="btn btn--primary" href="#where" data-event="hero-start">{t.hero.primary}</a>
+            <div className="hero__copy">
+              <h1 id="hero-head" className="hero__head">{t.hero.head}</h1>
+              <p className="hero__line">{t.hero.line}</p>
             </div>
-            <p className="hero__terms">{t.hero.terms}</p>
+            <HeroChat t={t.hero} />
+            <div className="hero__pick" id="where">
+              <QuickReply t={t.quick} />
+            </div>
           </div>
         </section>
 
-        <section className="where" id="where" aria-label={t.quick.q}>
-          <div className="container">
-            <QuickReply t={t.quick} />
-          </div>
-        </section>
+        <PathBar t={t.quick} />
 
         <section className="stage" id="watch" aria-labelledby="watch-head">
           <div className="container stage__inner">
@@ -126,6 +124,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               <div className="checkgrid__widget">
                 <PortfolioCheck t={t.check} lang={lang} shareUrl={shareUrl} sample={sample} />
               </div>
+              <ol className="checkgrid__steps">
+                {t.check.panels.map((p) => (
+                  <li key={p.title}><b>{p.title}</b><p>{p.body}</p></li>
+                ))}
+              </ol>
             </div>
           </div>
         </section>
@@ -139,13 +142,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </section>
 
         <section className="stage stage--private" id="private" aria-labelledby="private-head">
-          <div className="container stage__inner">
-            <h2 id="private-head">{t.s4.head}</h2>
-            <p className="lead private__body">{t.s4.body}</p>
-            <ul className="promises">
-              {t.s4.promises.map((x) => <li key={x}>{x}</li>)}
-            </ul>
-            <PrivateAction label={t.s4.action} />
+          <div className="container stage__inner private">
+            <div className="private__copy">
+              <h2 id="private-head">{t.s4.head}</h2>
+              <p className="lead private__body">{t.s4.body}</p>
+            </div>
+            <div className="private__card">
+              <ul className="promises">
+                {t.s4.promises.map((x) => <li key={x}>{x}</li>)}
+              </ul>
+              <PrivateAction label={t.s4.action} />
+            </div>
           </div>
         </section>
       </main>
@@ -169,8 +176,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
       </footer>
 
-      <SheetHost ask={t.ask} share={t.share} form={t.form} shareUrl={shareUrl} lang={lang} />
-      <StickyBar t={t.bar} />
+      <SheetHost ask={t.ask} share={t.share} form={t.form} quick={t.quick} shareUrl={shareUrl} lang={lang} />
+      <TabBar t={t.bar} />
     </div>
   );
 }
