@@ -1,4 +1,4 @@
-import { DEMO_OTP, MOBILE_RE, PAN_RE, makeToken, maskMobile } from "@/app/lib/sample";
+import { DEMO_OTP, MOBILE_RE, PAN_RE, asGoal, makeToken, maskMobile } from "@/app/lib/sample";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -8,5 +8,5 @@ export async function POST(request: Request) {
   if (!MOBILE_RE.test(mobile)) return Response.json({ error: "mobile" }, { status: 400 });
   if (body?.consent !== true) return Response.json({ error: "consent" }, { status: 400 });
   // Production: send a real OTP through the registrar or account aggregator. Never return it.
-  return Response.json({ token: makeToken(pan, mobile), masked: maskMobile(mobile), demoOtp: DEMO_OTP });
+  return Response.json({ token: makeToken(pan, mobile, asGoal(body?.goal)), masked: maskMobile(mobile), demoOtp: DEMO_OTP });
 }

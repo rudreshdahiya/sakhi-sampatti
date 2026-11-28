@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import type { Copy } from "@/app/lib/copy";
 
-type Kind = "call" | "remind" | "advisor" | "private";
+type Kind = "call" | "whatsapp" | "remind" | "private";
 const MOBILE_RE = /^[6-9][0-9]{9}$/;
 const LANGS = ["English", "हिन्दी", "मराठी", "ગુજરાતી", "বাংলা", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "ଓଡ଼ିଆ"];
 
@@ -50,8 +50,8 @@ export default function CallbackForm({ t, fixedKind, compact }: { t: Copy["help"
 
   const kinds: [Kind, string][] = [
     ["call", t.call],
+    ["whatsapp", t.whatsapp],
     ["remind", t.remind],
-    ["advisor", t.advisor],
   ];
 
   return (
@@ -59,7 +59,7 @@ export default function CallbackForm({ t, fixedKind, compact }: { t: Copy["help"
       {!fixedKind && (
         <fieldset className="field">
           <legend className="visually-hidden">{t.kind}</legend>
-          <div className="seg">
+          <div className="seg seg--stack">
             {kinds.map(([k, label]) => (
               <span key={k}>
                 <input type="radio" name="kind" id={`${id}-k-${k}`} value={k} checked={kind === k} onChange={() => setKind(k)} />

@@ -9,13 +9,15 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(96.5% 0.016 82); --color-paper-2: oklch(93.5% 0.02 80); --color-paper-3: oklch(89% 0.024 78);
-  --color-ink: oklch(17% 0.012 60); --color-ink-2: oklch(28% 0.014 60); --color-muted: oklch(49% 0.014 65);
-  --color-rule: oklch(80% 0.018 75); --color-rule-2: oklch(66% 0.02 72);
-  --color-accent: oklch(45% 0.18 262); --color-accent-ink: oklch(97% 0.012 82); --color-focus: oklch(50% 0.18 262);
-  --color-guide: oklch(55% 0.16 262 / 0.5);
-  --font-display: var(--font-bodoni), var(--font-deva-serif), Georgia, serif; --font-body: var(--font-geist), var(--font-deva-sans), ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px;
-  --shadow-card: none;
-  --tracking-display: -0.02em; --display-weight: 400; --display-optical: 96;
+  --color-paper: oklch(98.4% 0.008 85); --color-paper-2: oklch(95.6% 0.022 82); --color-paper-3: oklch(92.5% 0.03 80);
+  --color-field: oklch(91% 0.075 84);
+  --color-ink: oklch(25% 0.045 330); --color-ink-2: oklch(36% 0.04 330); --color-muted: oklch(47% 0.03 330);
+  --color-rule: oklch(87% 0.02 70); --color-rule-2: oklch(70% 0.03 60);
+  --color-accent: oklch(80% 0.15 78); --color-accent-ink: oklch(25% 0.045 330); --color-accent-deep: oklch(50% 0.12 62);
+  --color-focus: oklch(52% 0.16 300);
+  --color-good: oklch(48% 0.1 160);
+  --font-display: var(--font-martel), Georgia, serif; --font-body: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 18px; --radius-inner: 10px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(25% 0.045 330 / 0.08); --shadow-sheet: 0 -8px 24px oklch(25% 0.045 330 / 0.18);
+  --tracking-display: -0.015em; --display-weight: 800;
 }

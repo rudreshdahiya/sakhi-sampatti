@@ -1,16 +1,35 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import type { Copy } from "@/app/lib/copy";
+import type { Copy, Lang } from "@/app/lib/copy";
+import type { Report } from "@/app/lib/sample";
 import CallbackForm from "./CallbackForm";
+import PortfolioCheck from "./PortfolioCheck";
 
 const noop = () => () => {};
 
-export function askFor(kind: "call" | "remind" | "advisor" | "private") {
+export type Kind = "call" | "whatsapp" | "remind";
+
+/** Opens the help form (a bottom sheet on phones) with the right option chosen. */
+export function askFor(kind: Kind) {
   window.dispatchEvent(new CustomEvent("sakhi:kind", { detail: kind }));
 }
 
-export default function Doors({ t, help }: { t: Copy["doors"]; help: Copy["help"] }) {
+export default function Doors({
+  t,
+  help,
+  check,
+  lang,
+  shareUrl,
+  sample,
+}: {
+  t: Copy["doors"];
+  help: Copy["help"];
+  check: Copy["check"];
+  lang: Lang;
+  shareUrl: string;
+  sample: Report;
+}) {
   const [active, setActive] = useState(0);
   // False on the server and in the first paint, so every panel shows when scripting is off.
   const mounted = useSyncExternalStore(noop, () => true, () => false);
@@ -58,28 +77,18 @@ export default function Doors({ t, help }: { t: Copy["doors"]; help: Copy["help"
       <div className="doors__panels">
         <section {...panel(0)}>
           <h3>{t.s1.head}</h3>
-          <div className="door__grid">
-            <ol className="door__steps">
-              {t.s1.steps.map((s) => <li key={s}>{s}</li>)}
-            </ol>
-            <table className="map">
-              <caption>{t.s1.mapLabel}</caption>
-              <tbody>
-                {t.s1.map.map(([k, v]) => (
-                  <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <dl className="map">
+            {t.s1.map.map(([k, v]) => (
+              <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
           <KycAsk t={t.s1} />
         </section>
 
         <section {...panel(1)}>
           <h3>{t.s2.head}</h3>
-          <p>{t.s2.body}</p>
-          <div className="door__ask">
-            <a className="btn btn--quiet" href="#check" data-event="door-2-to-check">{t.s2.go}</a>
-          </div>
+          {/* Opens the check in place instead of sending her back up the page. */}
+          {(!mounted || active === 1) && <PortfolioCheck t={check} lang={lang} shareUrl={shareUrl} sample={sample} start="form" />}
         </section>
 
         <section {...panel(2)}>
@@ -106,8 +115,11 @@ function KycAsk({ t }: { t: Copy["doors"]["s1"] }) {
   const [note, setNote] = useState(false);
   return (
     <div className="door__ask">
-      <button className="btn btn--quiet" type="button" onClick={() => setNote(true)} data-event="kyc-start">{t.kyc}</button>
-      <a className="textlink" href="#help" onClick={() => askFor("remind")} data-event="remind-me">{t.remind}</a>
+      <a className="textlink" href="#trust" data-event="s1-check-us">{t.checkUs}</a>
+      <div className="door__buttons">
+        <button className="btn btn--quiet" type="button" onClick={() => setNote(true)} data-event="kyc-start">{t.kyc}</button>
+        <a className="textlink" href="#help" onClick={() => askFor("remind")} data-event="remind-me">{t.remind}</a>
+      </div>
       <p className="door__note" role="status">{note ? t.kycNote : ""}</p>
     </div>
   );
@@ -141,7 +153,7 @@ function FitCheck({ t }: { t: Copy["doors"]["s3"] }) {
       ))}
       <p className="fit__result" role="status">{done ? (fits ? t.fitYes : t.fitNo) : ""}</p>
       <div className="door__ask">
-        <a className="btn btn--quiet" href="#help" onClick={() => askFor("advisor")} data-event="advisor-book">{t.book}</a>
+        <a className="btn btn--quiet" href="#help" onClick={() => askFor("call")} data-event="advisor-book">{t.book}</a>
         <p className="door__note">{t.bring}</p>
       </div>
     </div>

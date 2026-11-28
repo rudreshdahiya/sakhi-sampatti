@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Bodoni_Moda, Geist, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
+import { Martel, Mukta } from "next/font/google";
 import "./page.css";
 
-const bodoni = Bodoni_Moda({ subsets: ["latin"], axes: ["opsz"], variable: "--font-bodoni", display: "swap" });
-const geist = Geist({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-geist", display: "swap" });
-// Script fallbacks: only downloaded when Devanagari text is on screen.
-const devaSerif = Noto_Serif_Devanagari({ subsets: ["devanagari"], weight: ["400"], variable: "--font-deva-serif", display: "swap", preload: false });
-const devaSans = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "500"], variable: "--font-deva-sans", display: "swap", preload: false });
+// Both faces are drawn for Latin and Devanagari together (Ek Type), so Hindi keeps the same voice as English.
+// Google serves each script as its own file, so Devanagari is only downloaded when it is on screen.
+const martel = Martel({ subsets: ["latin", "devanagari"], weight: ["800"], variable: "--font-martel", display: "swap" });
+const mukta = Mukta({ subsets: ["latin", "devanagari"], weight: ["400", "600"], variable: "--font-mukta", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Sakhi: check your investments, in your language",
@@ -15,7 +14,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bodoni.variable} ${geist.variable} ${devaSerif.variable} ${devaSans.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${martel.variable} ${mukta.variable}`}>
+      <head>
+        {/* Lets CSS hide the phone help sheet only when scripting runs; without it the form shows in the page. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -1,31 +1,56 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { fmt, type Copy, type Lang } from "@/app/lib/copy";
 import type { Report } from "@/app/lib/sample";
 
 type Step =
+  | { name: "preview" }
   | { name: "form" }
   | { name: "otp"; token: string; masked: string; demoOtp: string }
   | { name: "report"; pan: string; report: Report }
   | { name: "open"; pan: string; report: Report };
 
+type Field = "pan" | "mobile" | "consent" | "otp" | "form";
+
 const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 const MOBILE_RE = /^[6-9][0-9]{9}$/;
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
-export default function PortfolioCheck({ t, lang, shareUrl }: { t: Copy["check"]; lang: Lang; shareUrl: string }) {
+/**
+ * The S2 check. It opens on a sample report (value before the ask, PRD principle 3);
+ * the form is one tap later. `start="form"` skips the preview where she has already chosen to check.
+ */
+export default function PortfolioCheck({
+  t,
+  lang,
+  shareUrl,
+  sample,
+  start = "preview",
+}: {
+  t: Copy["check"];
+  lang: Lang;
+  shareUrl: string;
+  sample: Report;
+  start?: "preview" | "form";
+}) {
   const w = t.widget;
-  const r = t.report;
   const id = useId();
-  const [step, setStep] = useState<Step>({ name: "form" });
+  const [step, setStep] = useState<Step>(start === "form" ? { name: "form" } : { name: "preview" });
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ field: "pan" | "mobile" | "consent" | "otp" | "form"; text: string } | null>(null);
-  const formRef = useRef<HTMLFormElement>(null);
+  const [error, setError] = useState<{ field: Field; text: string } | null>(null);
 
   async function post(url: string, payload: unknown) {
     const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
     return { ok: res.ok, data: await res.json().catch(() => ({})) };
+  }
+
+  function fail(field: Field, text: string) {
+    setError({ field, text });
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`${id}-${field}`);
+      if (el instanceof HTMLElement) el.focus();
+    });
   }
 
   async function onStart(e: React.FormEvent<HTMLFormElement>) {
@@ -33,6 +58,7 @@ export default function PortfolioCheck({ t, lang, shareUrl }: { t: Copy["check"]
     const f = new FormData(e.currentTarget);
     const pan = String(f.get("pan") ?? "").trim().toUpperCase();
     const mobile = String(f.get("mobile") ?? "").replace(/\D/g, "");
+    const goal = String(f.get("goal") ?? "");
     const consent = f.get("consent") === "on";
     if (!PAN_RE.test(pan)) return fail("pan", w.panError);
     if (!MOBILE_RE.test(mobile)) return fail("mobile", w.mobileError);
@@ -40,8 +66,8 @@ export default function PortfolioCheck({ t, lang, shareUrl }: { t: Copy["check"]
     setBusy(true);
     setError(null);
     try {
-      const { ok, data } = await post("/api/check/start", { pan, mobile, consent });
-      if (!ok) return fail(data.error ?? "form", data.error === "pan" ? w.panError : data.error === "mobile" ? w.mobileError : w.network);
+      const { ok, data } = await post("/api/check/start", { pan, mobile, goal, consent });
+      if (!ok) return fail(data.error === "mobile" ? "mobile" : "pan", data.error === "mobile" ? w.mobileError : data.error === "pan" ? w.panError : w.network);
       setStep({ name: "otp", token: data.token, masked: data.masked, demoOtp: data.demoOtp });
     } catch {
       fail("form", w.network);
@@ -67,21 +93,36 @@ export default function PortfolioCheck({ t, lang, shareUrl }: { t: Copy["check"]
     }
   }
 
-  function fail(field: "pan" | "mobile" | "consent" | "otp" | "form", text: string) {
-    setError({ field, text });
-    requestAnimationFrame(() => {
-      const el = document.getElementById(`${id}-${field}`);
-      if (el instanceof HTMLElement) el.focus();
-    });
+  function toForm() {
+    setError(null);
+    setStep({ name: "form" });
+    requestAnimationFrame(() => document.getElementById(`${id}-pan`)?.focus());
   }
 
-  const invalid = (f: string) => (error?.field === f ? true : undefined);
-  const describedBy = (f: string) => (error?.field === f ? `${id}-error` : undefined);
+  const invalid = (f: Field) => (error?.field === f ? true : undefined);
+  const describedBy = (f: Field) => (error?.field === f ? `${id}-error` : undefined);
 
   return (
     <div className="check" aria-live="polite" data-event="check-widget">
+      {step.name === "preview" && (
+        <div className="preview">
+          <p className="preview__label">{t.preview}</p>
+          <dl className="report__facts">
+            <div><dt>{t.report.funds}</dt><dd className="num">{sample.funds}</dd></div>
+            <div><dt>{t.report.places}</dt><dd>{sample.places}</dd></div>
+            <div><dt>{t.report.value}</dt><dd className="num">{inr.format(sample.value)}</dd></div>
+          </dl>
+          <h3 className="report__lead">{sample.lead.title}</h3>
+          {sample.overlap && <Overlap rows={sample.overlap} caption={sample.lead.title} />}
+          <p className="preview__also">
+            <b>{t.report.foundAlso}:</b> {sample.others.map((o) => o.title).join(", ")}
+          </p>
+          <button className="btn" type="button" onClick={toForm} data-event="check-open-form">{t.cta}</button>
+        </div>
+      )}
+
       {step.name === "form" && (
-        <form ref={formRef} className="check__form" onSubmit={onStart} noValidate>
+        <form className="check__form" onSubmit={onStart} noValidate>
           <h3>{w.title}</h3>
           <div className="field">
             <label htmlFor={`${id}-pan`}>{w.pan}</label>
@@ -112,6 +153,12 @@ export default function PortfolioCheck({ t, lang, shareUrl }: { t: Copy["check"]
               aria-describedby={describedBy("mobile")}
               className="input"
             />
+          </div>
+          <div className="field">
+            <label htmlFor={`${id}-goal`}>{w.goal}</label>
+            <select id={`${id}-goal`} name="goal" className="input" defaultValue="">
+              {w.goals.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+            </select>
           </div>
           <label className="tick">
             <input id={`${id}-consent`} name="consent" type="checkbox" aria-invalid={invalid("consent")} aria-describedby={describedBy("consent")} />
@@ -147,25 +194,40 @@ export default function PortfolioCheck({ t, lang, shareUrl }: { t: Copy["check"]
             <button className="btn" type="submit" aria-busy={busy || undefined} disabled={busy} data-event="otp-consent">
               {busy ? w.verifying : w.verify}
             </button>
-            <button className="btn btn--quiet" type="button" onClick={() => { setError(null); setStep({ name: "form" }); }}>
-              {w.change}
-            </button>
+            <button className="btn btn--quiet" type="button" onClick={toForm}>{w.change}</button>
           </div>
         </form>
       )}
 
       {(step.name === "report" || step.name === "open") && (
         <ReportView
-          t={r}
+          t={t.report}
           pan={step.pan}
           report={step.report}
           opened={step.name === "open"}
           onOpen={() => setStep({ name: "open", pan: step.pan, report: step.report })}
-          onReset={() => setStep({ name: "form" })}
+          onReset={toForm}
           shareUrl={shareUrl}
         />
       )}
     </div>
+  );
+}
+
+function Overlap({ rows, caption }: { rows: { fund: string; shared: number }[]; caption: string }) {
+  return (
+    <table className="overlap">
+      <caption className="visually-hidden">{caption}</caption>
+      <tbody>
+        {rows.map((o) => (
+          <tr key={o.fund}>
+            <th scope="row">{o.fund}</th>
+            <td><span className="overlap__bar" style={{ "--v": o.shared / 100 } as React.CSSProperties} aria-hidden="true" /></td>
+            <td className="num">{o.shared}%</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -188,10 +250,10 @@ function ReportView({
 }) {
   const summary = [report.lead.title + ".", ...report.others.map((o) => `${o.title}: ${o.body}`)].join("\n");
   const wa = `https://wa.me/?text=${encodeURIComponent(summary + "\n\n" + shareUrl)}`;
-  const referral = `https://wa.me/?text=${encodeURIComponent(shareUrl + "?from=friend")}`;
+  const referral = `https://wa.me/?text=${encodeURIComponent(shareUrl + (shareUrl.includes("?") ? "&" : "?") + "from=friend")}`;
 
   return (
-    <article className="report" tabIndex={-1} aria-label={fmt(t.sample, pan)}>
+    <article className="report" aria-label={fmt(t.sample, pan)}>
       <p className="report__sample">{fmt(t.sample, pan)}</p>
       <dl className="report__facts">
         <div><dt>{t.funds}</dt><dd className="num">{report.funds}</dd></div>
@@ -201,29 +263,13 @@ function ReportView({
 
       <h3 className="report__lead">{report.lead.title}</h3>
       <p>{report.lead.body}</p>
+      {report.overlap && <Overlap rows={report.overlap} caption={report.lead.title} />}
 
-      {report.overlap && (
-        <table className="overlap">
-          <caption className="visually-hidden">{report.lead.title}</caption>
-          <tbody>
-            {report.overlap.map((o) => (
-              <tr key={o.fund}>
-                <th scope="row">{o.fund}</th>
-                <td>
-                  <span className="overlap__bar" style={{ "--v": o.shared / 100 } as React.CSSProperties} aria-hidden="true" />
-                </td>
-                <td className="num">{o.shared}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      {report.options && (
+      {report.questions && (
         <>
-          <p className="report__label">{t.options}</p>
-          <ul className="report__options">
-            {report.options.map((o) => <li key={o}>{o}</li>)}
+          <p className="report__label">{t.questions}</p>
+          <ul className="report__questions">
+            {report.questions.map((q) => <li key={q}>{q}</li>)}
           </ul>
         </>
       )}
@@ -231,10 +277,15 @@ function ReportView({
       <p className="report__label">{t.foundAlso}</p>
       <ul className="report__others">
         {report.others.map((o) => (
-          <li key={o.title}><b>{o.title}</b> {o.body}</li>
+          <li key={o.title}><b>{o.title}:</b> {o.body}</li>
         ))}
       </ul>
       {report.kind === "attention" && <p className="report__note">{t.foundNote}</p>}
+
+      <div className="report__cost">
+        <p>{fmt(t.cost, inr.format(report.value), inr.format(Math.round(report.value * 0.01)))}</p>
+        <p className="report__note">{t.costWhy}</p>
+      </div>
 
       {opened ? (
         <div className="report__open" role="status">

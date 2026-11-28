@@ -1,6 +1,6 @@
 import { MOBILE_RE } from "@/app/lib/sample";
 
-const KINDS = new Set(["call", "remind", "advisor", "private"]);
+const KINDS = new Set(["call", "whatsapp", "remind", "advisor", "private"]);
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);

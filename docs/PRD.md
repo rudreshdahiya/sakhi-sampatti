@@ -1,6 +1,6 @@
 # PRD: Women's Investing Homepage (prototype)
 
-Working name: **Sakhi** (a placeholder, see Open questions) · Owner: @rudresh · Draft v0.1, 28 Nov 2026
+Working name: **Sakhi** (a placeholder, see Open questions) · Owner: @rudresh · Draft v0.2, 28 Nov 2026 (revised after review)
 Source of truth for the reasoning: *Women's Investing Homepage, Core Reasoning Doc* (28 Nov 2026). This PRD turns that reasoning into what the prototype must do.
 
 ---
@@ -52,25 +52,28 @@ Priority: **P0** must be in the first demo, **P1** should be, **P2** later.
 
 ### 5.1 Page blocks
 
-| # | Block | Requirement | Pri |
-| --- | --- | --- | --- |
-| 1 | Top bar | Wordmark; language toggle (English, हिन्दी); "Talk to someone"; "Show reasoning" toggle | P0 |
-| 2 | Hero | S2 headline, one line, one primary action ("Check my investments, free"), terms line stating free, one OTP, nothing to download. Secondary link to the situation doors | P0 |
-| 3 | Portfolio check (S2) | Working flow: PAN + mobile, OTP, report. See 5.2 | P0 |
-| 4 | Situation doors | Four plain-language choices, each with its free answer and its one ask. See 5.3 | P0 |
-| 5 | Proof she can check | Step-by-step: verify registrations on SEBI and AMFI herself, with links to the official search pages | P0 |
-| 6 | What you pay and why | Cost of advice in rupees on a worked example; the staying-invested data with its caveat; "you can always switch" | P1 |
-| 7 | For the person you'll show this to | The approver's four questions answered as rows; one-tap share (WhatsApp, native share) | P0 |
-| 8 | Help that stays | Callback in her language or "remind me", consented, with a resume link promise | P1 |
-| 9 | Footer | Registrations (slots until supplied), standard risk statement, sources, prototype disclaimer | P0 |
-| – | Women like her | Short videos and voice notes | P2, needs real recordings |
+Revised after review (v0.2): every block must pass the **space test** (her problem, what it pushes down, why this form and not a line or a link, what she does, the business value). Blocks are unnumbered: she can enter anywhere.
+
+| Block | Requirement | Pri |
+| --- | --- | --- |
+| Top bar | One row at every width: wordmark; language (English, हिन्दी); a visible "Show the reasoning" toggle; "Talk to someone" (desktop) | P0 |
+| Hero | Leads with the dependence pain: "Stop asking around. Check it yourself." Her unanswered questions to a colleague, then a sample answer from the check. One primary action; "One OTP. Nothing to download." | P0 |
+| See what the check finds (S2) | A **sample report first**, the PAN form one tap later (value before the ask). Three short steps explain consent; on phones they come before the widget. See 5.2 | P0 |
+| Start from where you are | Four doors in her words. Door 2 opens the check **in place**. See 5.3 | P0 |
+| Check us before you trust us | One block merged from "proof" and "for the person you'll show this to": regulated (SEBI, slot), who we are (ARN, slot), where the money sits, can it come out, what it costs (one example row); one-tap share | P0 |
+| Talk to someone | Call, WhatsApp or remind-me, with consent. A block on desktop; on phones it lives in the bottom bar and opens as a sheet | P1 |
+| Footer | Prototype disclaimer, standard risk statement, sources | P0 |
+| – | Women like her (voice notes, videos) | P2: left out until there are real recordings; see Open questions |
+
+Cost of advice moved out of its own block: one row in the trust block, and her own rupee figure inside her report.
 
 ### 5.2 S2 portfolio check flow (P0)
 
-1. She enters PAN (validated: 5 letters, 4 digits, 1 letter) and the mobile registered with her funds (10 digits, starts 6 to 9).
+0. She sees a sample report first ("this is what you'll see"), then taps "Check my own funds".
+1. She enters PAN (validated: 5 letters, 4 digits, 1 letter), the mobile registered with her funds (10 digits, starts 6 to 9) and, optionally, the one goal she is saving for most (home, children's education, retirement, not sure).
 2. "Send OTP" calls `POST /api/check/start`. The prototype returns a masked number and shows the demo OTP on screen.
 3. She enters the 6-digit OTP. `POST /api/check/verify` returns a **sample** report.
-4. Report shows: funds, apps and total value (sample); **one finding explained in full** (overlap, with the shared-holdings figure and what to do); the other findings **listed by name with one line each** (goal gap, idle money, concentration), details unlocked with an account or advisor call.
+4. Report shows: funds, apps and total value (sample); **one finding explained in full** (overlap: "you're paying for three funds but getting about one fund's spread"); **questions to take to an advisor**, never a personalised "stop these SIPs"; the other findings **listed by name with one line each**. A statement cannot know her goals, so the goal line depends only on what she told us. Her own cost of advice in rupees ("for example, 1% a year on your ₹X is about ₹Y"), with the staying-invested study and its caveat.
 5. Next steps: "Open my account" (short confirmation, since PAN and KYC are known) and "Talk it through with an advisor". "Share this summary" sends a plain-text summary via WhatsApp.
 6. **Healthy branch:** if the portfolio is healthy, say so plainly, name what she got right, show her next level, and ask if she knows someone just starting (S1 referral).
 7. Demo control: a PAN ending in **H** returns the healthy branch.
@@ -81,8 +84,8 @@ Errors: wrong format, wrong OTP (3 tries), expired OTP (5 min). Each error says 
 
 | Door (her words) | Free answer | The ask |
 | --- | --- | --- |
-| "I haven't started yet" | "Check us before you pay": 3 checks she can do herself; a money map of where savings usually sit (FD, gold, LIC) and what each is for | Start KYC, or "Not ready, remind me" (callback in her language) |
-| "I invest but I'm not sure it's working" | Jumps to the portfolio check | One OTP |
+| "I haven't started yet" | A money map in plain words (FD, gold, LIC: what each is for) and a link to "check us before you pay" | Start KYC, or "Not ready, remind me" (callback in her language) |
+| "I invest, but is it working?" | The check opens in place, at the form | One OTP |
 | "I've built real savings and want them managed" | PMS myth-buster (what it is, who it suits, what it costs, stocks in her own name) + 3-question fit self-check with a result | Book a meeting with a named advisor; "bring your CA or spouse" |
 | "My wealth is complex, I want a private conversation" | Short note on what is managed for families and businesses | Private request to a senior RM (name, mobile, preferred time) |
 
@@ -92,7 +95,14 @@ URL parameters set the tone: `?from=friend&by=<name>` adds "<name> sent you this
 
 ### 5.5 Reasoning layer (P0)
 
-`?why=1` (the "Show reasoning" toggle) reveals a margin note on each block: which segment it serves, the decision it carries, the data behind it. Off by default. Works without JavaScript.
+`?why=1` (the "Show the reasoning" toggle, a dashed pill in the nav at every width) reveals the **space test** on each block: her problem, what it pushes down, why this form and not a line or a link, what she does, the business value. Off by default. Works without JavaScript. For an interview, send the `?why=1` link directly.
+
+### 5.6 Mobile first (P0)
+
+- Page about 6 phone screens at 375px (was about 8): blocks merged, half the vertical air between blocks on phones.
+- One-row nav; language as EN / हि; reasoning toggle stays visible.
+- A bottom bar on phones: the action for the section she is in ("Check my funds", or "Send this page" in the trust block) plus "Call or WhatsApp", which opens the help form as a sheet. The bar steps aside while she is in a form so it never covers a button.
+- Test inside WhatsApp and Instagram in-app browsers before launch: native share, `wa.me` links and OTP autofill behave differently there.
 
 ## 6. Experience principles (from the reasoning doc)
 
@@ -100,13 +110,12 @@ Speak to her, never down; her language, spoken style; value before any ask; trus
 
 ## 7. Design system
 
-Built with the **Hallmark** skill (`.claude/skills/hallmark`) to avoid generated-looking defaults.
+Built with the **Hallmark** skill (`.claude/skills/hallmark`) for its floor rules and browser lint. v0.1 used the Specimen theme (oat paper, hairline Bodoni); review found it read as a private bank, served S4 rather than S2, thinned out on cheap Android screens, had no Devanagari, and is a common generated look. v0.2 keeps the structure and changes the warmth:
 
-- Theme **Specimen**: warm oat paper, warm near-black ink, Bodoni Moda display over Geist body, square 1px rules, one ink-blue signal under 5% of any screen. It reads as a careful printed document: proof, not hype.
-- Shape **Narrative Workflow**: the page reads as one conversation in numbered stages (checked, your situation, proof, cost, for the person you'll show this to).
-- Hero **Corridor**: one centred column, headline of seven words or fewer, one sentence, one action.
-- Floor rules: tokens for every colour and font, visible focus on every control, reduced-motion fallbacks, no invented numbers or testimonials, about 80 words per screen.
-- Devanagari: Noto Serif and Noto Sans Devanagari as script fallbacks in the font tokens, loaded only when needed.
+- **Type:** Martel (a sturdy serif) for heads and Mukta (a humanist sans) for text. Both are drawn for Latin and Devanagari together, so Hindi keeps the same voice; Google serves each script as its own file, so Devanagari downloads only when shown. Two families, weights 400, 600 and 800.
+- **Colour:** warm white paper, a deep aubergine ink, one marigold field (hero, selected door, sample chip), round pills for controls, 18px cards.
+- **Human element:** her own unanswered questions in the hero, then the check's sample answer.
+- **Floor:** tokens for every colour and font, visible focus, reduced-motion fallbacks, no invented numbers, about 80 words a screen.
 - Lint: `node .claude/skills/hallmark/scripts/sloplint.mjs app --render --url http://localhost:3000`.
 
 ## 8. Technical approach
@@ -157,7 +166,8 @@ Prototype instrumentation: `data-event` attributes on every ask so analytics can
 2. Which regional languages after Hindi, from actual usage (candidates: Marathi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Odia).
 3. Lead with the honest cost of regular plans, or stay quiet? Current position: be honest, in rupees.
 4. PL's registration numbers (SEBI PMS, AMFI ARN) for the proof block: needed from PL.
-5. Real voice notes and videos of women investors for "Women like her".
+5. "Women like her" (short videos and voice notes in her language) is left out of the prototype on purpose: it needs real women and real recordings, not stand-ins. When should it come in, and who records them?
+6. In-app browsers: confirm share, `wa.me` and OTP autofill inside WhatsApp and Instagram, where most referred visits will open.
 
 ## 12. Milestones
 

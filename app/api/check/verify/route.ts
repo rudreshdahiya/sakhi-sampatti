@@ -8,5 +8,5 @@ export async function POST(request: Request) {
   if (Date.now() > session.exp) return Response.json({ error: "expired" }, { status: 410 });
   if (String(body?.otp ?? "") !== DEMO_OTP) return Response.json({ error: "otp" }, { status: 401 });
   const lang: Lang = body?.lang === "hi" ? "hi" : "en";
-  return Response.json({ pan: session.pan, report: sampleReport(session.pan, lang), sample: true });
+  return Response.json({ pan: session.pan, report: sampleReport(session.pan, lang, session.goal), sample: true });
 }
