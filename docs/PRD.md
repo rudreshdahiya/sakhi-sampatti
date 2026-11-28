@@ -1,6 +1,6 @@
 # PRD: Women's Investing Homepage (prototype)
 
-Working name: **Sakhi** (a placeholder, see Open questions) · Owner: @rudresh · Draft v0.2, 28 Nov 2026 (revised after review)
+Working name: **Sakhi** (a placeholder, see Open questions) · Owner: @rudresh · Draft v0.3, 28 Nov 2026 (second review: gender lens, mobile interaction)
 Source of truth for the reasoning: *Women's Investing Homepage, Core Reasoning Doc* (28 Nov 2026). This PRD turns that reasoning into what the prototype must do.
 
 ---
@@ -82,16 +82,27 @@ Errors: wrong format, wrong OTP (3 tries), expired OTP (5 min). Each error says 
 
 ### 5.3 Situation doors (P0)
 
-| Door (her words) | Free answer | The ask |
+The doors stay a list, not a carousel: hiding three of four choices behind a swipe defeats choosing. On phones the bottom bar's "My situation" also opens them as a sheet in thumb reach.
+
+| Door (her words) | Free answer | The one ask |
 | --- | --- | --- |
-| "I haven't started yet" | A money map in plain words (FD, gold, LIC: what each is for) and a link to "check us before you pay" | Start KYC, or "Not ready, remind me" (callback in her language) |
+| "I haven't started yet" | **Where your money goes**, in four steps: your bank → the fund house (not us) → units in your name → back to your bank on any working day. Answers "where does it go" and "can it disappear" in one picture. Social proof from public data only: "1.61 crore women in India already invest in mutual funds" (AMFI-CRISIL). | Start KYC, or "Not ready, remind me" |
 | "I invest, but is it working?" | The check opens in place, at the form | One OTP |
-| "I've built real savings and want them managed" | PMS myth-buster (what it is, who it suits, what it costs, stocks in her own name) + 3-question fit self-check with a result | Book a meeting with a named advisor; "bring your CA or spouse" |
-| "My wealth is complex, I want a private conversation" | Short note on what is managed for families and businesses | Private request to a senior RM (name, mobile, preferred time) |
+| "I want my savings managed" | **"You stay in charge. We do the work."** Stocks in her own demat, a named manager, regular reports, a consistent process and 80+ years. No promise of returns; past performance only in SEBI's standard format. Product comparison (5.7) and the 3-question fit check | Book a named advisor; bring her CA or spouse |
+| "Complex wealth, privately" | **"You built this. Let's make it build what comes next."** Private, senior, unhurried. AIF lock-ins and suitability explained, never urged ("don't think twice" was dropped). Product comparison (5.7) | Private request to a senior RM |
+
+### 5.3a The gender lens (shown per door with `?why=1`)
+
+| Segment | What anyone here faces | What women add | How the page answers |
+| --- | --- | --- | --- |
+| S1 | Doesn't understand investing | Fear of losing "her" money, no one to ask without being judged, money kept private | The money's journey in 4 steps; how many women already invest; a reminder, not pressure |
+| S2 | Scattered, unsure portfolio | Keeps asking a male friend, who tires of it; feels dependent | "Stop asking around": check it yourself, then share the result if she wants |
+| S3 | No time to manage wealth | Wants help without a new dependency; needs to trust whoever she hires | You stay in charge; stocks in your name; 80 years; a named manager |
+| S4 | Complexity, privacy | Has to be taken seriously as the decision-maker, not the "wife of" | Private, senior, unhurried; speaks to her as the owner |
 
 ### 5.4 Source-aware greeting (P1)
 
-URL parameters set the tone: `?from=friend&by=<name>` adds "<name> sent you this" to the hero, only when the sender agreed (the share flow sets it). `?lang=hi` opens in Hindi. With no parameter, language follows the browser's `Accept-Language`.
+URL parameters set the tone: `?from=friend&by=<name>` adds "<name> invests here and sent you this" to the hero, only because the sender chose to share it. **No "connect your socials to see your friends"**: many women keep money private, sometimes from people in their feed, and showing a friend's investing raises consent problems under India's data protection law. A count of women on the platform appears only once there is a real one. `?lang=hi` opens in Hindi. With no parameter, language follows the browser's `Accept-Language`.
 
 ### 5.5 Reasoning layer (P0)
 
@@ -99,10 +110,24 @@ URL parameters set the tone: `?from=friend&by=<name>` adds "<name> sent you this
 
 ### 5.6 Mobile first (P0)
 
+- **Hero order on phones:** headline, a two-bubble chat, then the button, all on the first screen. The friend's reply carries the emotion ("haha again? just put it in an index fund yaar. busy, will check later"): kind but busy, never a villain, because he is often the approver we need on side. The brand line is "you don't have to depend". Chat-like, not a WhatsApp copy: own colours, no green, no ticks, no phone frame.
+- **Motion, once:** GSAP (`useGSAP` only) plays the hero chat in about two seconds; reduced motion shows the finished chat; no scroll-triggered fades, no pinning, no ScrollSmoother.
+- **Bottom bar** appears only after she scrolls past the hero's buttons, so it never covers the chat. Three thumb-zone actions: the section's action, "My situation" (door sheet), "Talk" (help sheet).
+- **Tap states:** every tappable element answers on touch-down (`scale(0.97)` plus a background shift; under reduced motion the background shift stays); the browser's blue tap flash is off.
+- **Peek-ahead:** horizontal cards are 82% of the viewport so the next one shows.
+
 - Page about 6 phone screens at 375px (was about 8): blocks merged, half the vertical air between blocks on phones.
 - One-row nav; language as EN / हि; reasoning toggle stays visible.
 - A bottom bar on phones: the action for the section she is in ("Check my funds", or "Send this page" in the trust block) plus "Call or WhatsApp", which opens the help form as a sheet. The bar steps aside while she is in a form so it never covers a button.
 - Test inside WhatsApp and Instagram in-app browsers before launch: native share, `wa.me` links and OTP autofill behave differently there.
+
+### 5.7 Product comparison (P0)
+
+Mutual fund vs PMS vs AIF, as swipe cards (Embla) with a counter, inside doors 3 and 4 only, opening on the product that door is about. Rows: minimum, what you own, who decides, taking money out, fees, who it suits. Facts only; minimums are SEBI's (PMS ₹50 lakh, AIF ₹1 crore for most investors).
+
+### 5.8 Assistant on Sarvam (P2, proposed)
+
+Sarvam's strength is Indian languages and voice, and voice notes are how many women already ask about money. Two places: the FAQ, and the S3 fit questions as a conversation. Guardrails: answers only from vetted FAQ content; no personalised "buy this" advice and never expected returns; hands over to a human when unsure. For the interview, a tightly scripted demo, not an open-ended bot.
 
 ## 6. Experience principles (from the reasoning doc)
 
@@ -117,6 +142,7 @@ Built with the **Hallmark** skill (`.claude/skills/hallmark`) for its floor rule
 - **Human element:** her own unanswered questions in the hero, then the check's sample answer.
 - **Floor:** tokens for every colour and font, visible focus, reduced-motion fallbacks, no invented numbers, about 80 words a screen.
 - Lint: `node .claude/skills/hallmark/scripts/sloplint.mjs app --render --url http://localhost:3000`.
+- Audit: OJO `app-ui-ux-best-practices` (`.claude/skills/`), using only `references/design-audit.md`, `component-recipe.md` and `motion-system.md`, mobile first at 375px, plus three checks: thumb zone, peek-ahead scrollers, active tap states.
 
 ## 8. Technical approach
 

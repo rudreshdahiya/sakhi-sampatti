@@ -21,18 +21,15 @@ const en = {
   hero: {
     head: "Stop asking around. Check it yourself.",
     lead: "Investing in many places? See all your funds in one honest report.",
-    sentBy: "{} sent you this.",
+    sentBy: "{} invests here and sent you this.",
     primary: "Check my funds, free",
     secondary: "Find my situation",
     terms: "One OTP. Nothing to download.",
-    chatAlt: "Illustration: her questions about her funds, left on seen, then a sample answer from the check",
+    chatAlt: "Illustration: she asks a busy colleague about her funds again, then the check answers her",
     chatWho: "Rohit, office",
-    chat: [
-      { text: "Is my SIP doing okay?", when: "Tue" },
-      { text: "One fund fell 8%. Should I stop it?", when: "Thu" },
-      { text: "Hello??", when: "Sat" },
-    ],
-    seen: "Seen",
+    typing: "typing…",
+    her: "Is my SIP okay? One fund fell 8%",
+    him: "haha again? just put it in an index fund yaar. busy, will check later",
     answerWho: "Sakhi, sample report",
     answer: "6 funds across 3 apps. Three hold mostly the same stocks.",
     answerLink: "See what you’ll get",
@@ -106,12 +103,15 @@ const en = {
       "Complex wealth, privately",
     ],
     s1: {
-      head: "Where your savings sit today",
-      map: [
-        ["Fixed deposit", "Safe and fixed. The interest is taxed like your salary."],
-        ["Gold", "Keeps its value over years, earns nothing meanwhile."],
-        ["LIC policy", "Mostly insurance; the savings grow slowly."],
+      head: "Where your money goes",
+      journey: [
+        ["Your bank", "You pay from your own account."],
+        ["The fund house", "A SEBI-regulated company holds it. Not us."],
+        ["Units in your name", "Recorded against your PAN."],
+        ["Back to your bank", "Sell any working day; it returns only to you."],
       ],
+      proof: "1.61 crore women in India already invest in mutual funds.",
+      proofSource: "AMFI-CRISIL Factbook, March 2026",
       checkUs: "Check us before you pay",
       kyc: "Start my KYC",
       kycNote: "KYC opens with your PAN and Aadhaar on the next screen. Not built in this prototype.",
@@ -121,13 +121,13 @@ const en = {
       head: "Check your funds right here",
     },
     s3: {
-      head: "What a managed portfolio really is",
-      myths: [
-        ["Only for the very rich", "The SEBI minimum is ₹50 lakh. Many reach it through a career or a practice."],
-        ["My money goes into a pool", "PMS stocks sit in a demat account in your own name."],
-        ["The fees are hidden", "SEBI requires every fee disclosed before you sign."],
+      head: "You stay in charge. We do the work.",
+      points: [
+        "The stocks sit in your own demat account, in your name.",
+        "A named manager, and regular reports you can read.",
+        "A consistent process, from a firm with 80+ years in Indian markets. Past results only in SEBI’s standard format.",
       ],
-      fitLabel: "Is it right for me?",
+      fitLabel: "Is a managed portfolio right for me?",
       fit: [
         "₹50 lakh or more, apart from emergency money?",
         "Can it stay invested five years or more?",
@@ -141,9 +141,51 @@ const en = {
       bring: "Bring your CA or your spouse. We’d like you to.",
     },
     s4: {
-      head: "A private conversation, first",
-      body: "Business, property, family and investments, looked at together by one senior person.",
+      head: "You built this. Let’s make it build what comes next.",
+      body: "One senior person, in private, looking at your business, property, family and investments together. AIFs often lock money in for years and come with suitability rules; we go through them with you, unhurried.",
     },
+  },
+  compare: {
+    label: "Mutual fund, PMS or AIF: how they differ",
+    prev: "Previous",
+    next: "Next",
+    counter: "{} / {}",
+    rows: ["Minimum", "What you own", "Who decides", "Taking money out", "Fees", "Suits"],
+    cards: [
+      {
+        name: "Mutual fund",
+        values: [
+          "Small amounts. Many SIPs start at ₹100 to ₹500 a month.",
+          "Units of a fund, in your name.",
+          "The fund manager, for everyone in the fund.",
+          "Most funds: any working day. Some charge a small exit fee early on.",
+          "A yearly % of your money (the expense ratio).",
+          "Almost anyone starting or growing savings.",
+        ],
+      },
+      {
+        name: "PMS",
+        values: [
+          "₹50 lakh, the SEBI minimum.",
+          "Actual stocks, in your own demat account.",
+          "A portfolio manager, for you alone. You see every trade.",
+          "You can withdraw; the stocks are sold first, so it takes a few days.",
+          "A fixed yearly %, a share of profits, or both, set in your agreement.",
+          "₹50 lakh or more you can leave for five years.",
+        ],
+      },
+      {
+        name: "AIF",
+        values: [
+          "₹1 crore for most investors (SEBI).",
+          "Units of a pooled fund, often in unlisted companies or private debt.",
+          "The fund’s manager.",
+          "Often locked in for several years.",
+          "A yearly fee plus a share of profits.",
+          "Large, long-term money, usually alongside a PMS.",
+        ],
+      },
+    ],
   },
   trust: {
     head: "Check us before you trust us",
@@ -180,8 +222,13 @@ const en = {
   },
   bar: {
     check: "Check my funds",
+    situation: "My situation",
+    talk: "Talk",
     share: "Send this page",
-    talk: "Call or WhatsApp",
+  },
+  sheet: {
+    title: "Where are you starting from?",
+    close: "Close",
   },
   footer: {
     about: "A prototype for PL Capital. Sample data only; nothing is fetched or stored.",
@@ -208,18 +255,15 @@ const hi: Copy = {
   hero: {
     head: "सबसे पूछना बंद करें। ख़ुद जाँचें।",
     lead: "कई जगह निवेश है? अपने सारे फ़ंड एक सच्ची रिपोर्ट में देखें।",
-    sentBy: "{} ने आपको यह भेजा है।",
+    sentBy: "{} यहाँ निवेश करती हैं और उन्होंने आपको यह भेजा है।",
     primary: "मेरे फ़ंड जाँचें, मुफ़्त",
     secondary: "मेरी स्थिति चुनें",
     terms: "एक OTP। कुछ डाउनलोड नहीं।",
-    chatAlt: "चित्र: फ़ंड के बारे में उसके सवाल, जिनका जवाब नहीं आया, फिर जाँच का एक नमूना जवाब",
+    chatAlt: "चित्र: वह फिर से एक व्यस्त सहकर्मी से अपने फ़ंड के बारे में पूछती है, फिर जाँच उसे जवाब देती है",
     chatWho: "रोहित, ऑफ़िस",
-    chat: [
-      { text: "मेरी SIP ठीक चल रही है?", when: "मंगल" },
-      { text: "एक फ़ंड 8% गिर गया। बंद कर दूँ?", when: "गुरु" },
-      { text: "हैलो??", when: "शनि" },
-    ],
-    seen: "देख लिया",
+    typing: "लिख रहे हैं…",
+    her: "मेरी SIP ठीक है? एक फ़ंड 8% गिर गया",
+    him: "हाहा फिर से? इंडेक्स फ़ंड में डाल दो यार। अभी बिज़ी हूँ, बाद में देखता हूँ",
     answerWho: "सखी, नमूना रिपोर्ट",
     answer: "3 ऐप में 6 फ़ंड। तीन में लगभग एक जैसे शेयर।",
     answerLink: "देखें आपको क्या मिलेगा",
@@ -288,13 +332,16 @@ const hi: Copy = {
     tabsLabel: "आपकी स्थिति",
     tabs: ["अभी शुरू नहीं किया", "निवेश है, पर काम कर रहा है?", "मेरी बचत कोई संभाले", "उलझा पैसा, निजी बात"],
     s1: {
-      head: "आपकी बचत आज कहाँ है",
-      map: [
-        ["एफ़डी", "सुरक्षित और तय। ब्याज पर तनख़्वाह की तरह टैक्स लगता है।"],
-        ["सोना", "सालों तक मूल्य बचाता है, पर बीच में कुछ नहीं कमाता।"],
-        ["LIC पॉलिसी", "ज़्यादातर बीमा। बचत वाला हिस्सा धीरे बढ़ता है।"],
+      head: "आपका पैसा कहाँ जाता है",
+      journey: [
+        ["आपका बैंक", "आप अपने खाते से पैसे देती हैं।"],
+        ["फ़ंड हाउस", "SEBI के नियमों वाली कंपनी रखती है। हम नहीं।"],
+        ["आपके नाम की यूनिट", "आपके PAN पर दर्ज।"],
+        ["वापस आपके बैंक में", "किसी भी कामकाजी दिन बेचें; पैसा सिर्फ़ आपको लौटता है।"],
       ],
-      checkUs: "पैसे देने से पहले हमें कैसे जाँचें",
+      proof: "भारत में 1.61 करोड़ महिलाएँ पहले से म्यूचुअल फ़ंड में निवेश करती हैं।",
+      proofSource: "AMFI-CRISIL फ़ैक्टबुक, मार्च 2026",
+      checkUs: "पैसे देने से पहले हमें जाँचें",
       kyc: "मेरा KYC शुरू करें",
       kycNote: "KYC अगली स्क्रीन पर PAN और आधार से खुलता है। इस प्रोटोटाइप में नहीं है।",
       remind: "अभी नहीं, बाद में याद दिलाएँ",
@@ -303,13 +350,13 @@ const hi: Copy = {
       head: "यहीं अपने फ़ंड जाँचें",
     },
     s3: {
-      head: "मैनेज्ड पोर्टफ़ोलियो असल में क्या है",
-      myths: [
-        ["सिर्फ़ बहुत अमीरों के लिए", "SEBI की न्यूनतम राशि ₹50 लाख है। कई महिलाएँ अपने काम से यहाँ तक पहुँचती हैं।"],
-        ["मेरा पैसा एक पूल में जाता है", "PMS के शेयर आपके अपने नाम के डीमैट में रहते हैं।"],
-        ["फ़ीस छुपी होती है", "SEBI के नियम से हर फ़ीस साइन करने से पहले बतानी होती है।"],
+      head: "फ़ैसले आपके। काम हमारा।",
+      points: [
+        "शेयर आपके अपने नाम के डीमैट खाते में रहते हैं।",
+        "एक तय मैनेजर, और नियमित रिपोर्ट जो आप पढ़ सकें।",
+        "एक पक्की प्रक्रिया, 80+ साल पुरानी फ़र्म से। पिछले नतीजे सिर्फ़ SEBI के तय फ़ॉर्मैट में।",
       ],
-      fitLabel: "क्या यह मेरे लिए सही है?",
+      fitLabel: "क्या मैनेज्ड पोर्टफ़ोलियो मेरे लिए सही है?",
       fit: [
         "इमरजेंसी के पैसों के अलावा ₹50 लाख या ज़्यादा?",
         "क्या यह पाँच साल या ज़्यादा लगा रह सकता है?",
@@ -323,18 +370,60 @@ const hi: Copy = {
       bring: "अपने CA या पति को साथ लाएँ। हमें अच्छा लगेगा।",
     },
     s4: {
-      head: "पहले, एक निजी बातचीत",
-      body: "बिज़नेस, प्रॉपर्टी, परिवार और निवेश, सब एक साथ, एक वरिष्ठ व्यक्ति के साथ।",
+      head: "यह आपने बनाया है। अब इसे आगे बढ़ाएँ।",
+      body: "एक वरिष्ठ व्यक्ति, निजी तौर पर, आपके बिज़नेस, प्रॉपर्टी, परिवार और निवेश को एक साथ देखेंगे। AIF में पैसा अक्सर सालों के लिए लॉक रहता है और उपयुक्तता के नियम होते हैं; हम आराम से आपके साथ सब समझेंगे।",
     },
+  },
+  compare: {
+    label: "म्यूचुअल फ़ंड, PMS या AIF: क्या फ़र्क है",
+    prev: "पिछला",
+    next: "अगला",
+    counter: "{} / {}",
+    rows: ["न्यूनतम", "आपके पास क्या", "फ़ैसला कौन करता है", "पैसा निकालना", "फ़ीस", "किसके लिए"],
+    cards: [
+      {
+        name: "म्यूचुअल फ़ंड",
+        values: [
+          "छोटी रक़म। कई SIP ₹100 से ₹500 महीने से शुरू।",
+          "फ़ंड की यूनिट, आपके नाम पर।",
+          "फ़ंड मैनेजर, फ़ंड के सभी निवेशकों के लिए।",
+          "ज़्यादातर फ़ंड: किसी भी कामकाजी दिन। कुछ में शुरू में छोटा निकासी शुल्क।",
+          "आपके पैसे का सालाना % (एक्सपेंस रेशियो)।",
+          "बचत शुरू करने या बढ़ाने वाली लगभग हर कोई।",
+        ],
+      },
+      {
+        name: "PMS",
+        values: [
+          "₹50 लाख, SEBI की न्यूनतम राशि।",
+          "असली शेयर, आपके अपने डीमैट खाते में।",
+          "पोर्टफ़ोलियो मैनेजर, सिर्फ़ आपके लिए। हर ट्रेड आपको दिखता है।",
+          "निकाल सकती हैं; पहले शेयर बिकते हैं, इसलिए कुछ दिन लगते हैं।",
+          "तय सालाना %, मुनाफ़े का हिस्सा, या दोनों, आपके एग्रीमेंट में लिखा।",
+          "₹50 लाख या ज़्यादा जो पाँच साल लगा रह सके।",
+        ],
+      },
+      {
+        name: "AIF",
+        values: [
+          "ज़्यादातर निवेशकों के लिए ₹1 करोड़ (SEBI)।",
+          "एक साझा फ़ंड की यूनिट, अक्सर अनलिस्टेड कंपनियों या प्राइवेट डेट में।",
+          "फ़ंड का मैनेजर।",
+          "अक्सर कई सालों के लिए लॉक।",
+          "सालाना फ़ीस और मुनाफ़े का हिस्सा।",
+          "बड़ी, लंबी अवधि की रक़म, अक्सर PMS के साथ।",
+        ],
+      },
+    ],
   },
   trust: {
     head: "भरोसा करने से पहले हमें जाँचें",
     rows: [
-      { q: "क्या यह नियमों के तहत है?", a: "हाँ। SEBI रजिस्ट्रेशन:", slot: "नंबर आना बाकी", link: "sebi.gov.in", href: "https://www.sebi.gov.in" },
+      { q: "क्या यह नियमों के तहत है?", a: "हाँ। SEBI रजिस्ट्रेशन:", slot: "आना बाकी", link: "sebi.gov.in", href: "https://www.sebi.gov.in" },
       { q: "आप कौन हैं?", a: "PL Capital, 80+ साल से भारतीय बाज़ार में। ARN:", slot: "आना बाकी", link: "amfiindia.com", href: "https://www.amfiindia.com" },
       { q: "पैसा कहाँ रहता है?", a: "फ़ंड हाउस के पास, या आपके अपने डीमैट में। हमारे पास कभी नहीं।" },
-      { q: "क्या पैसा निकल सकता है?", a: "ज़्यादातर फ़ंड से, किसी भी कामकाजी दिन। निकासी शुल्क पहले बताया जाता है।" },
-      { q: "ख़र्च कितना है?", a: "उदाहरण: साल में 1% ज़्यादा यानी ₹1 लाख पर ₹1,000। आप कभी भी बदल सकती हैं।" },
+      { q: "क्या पैसा निकल सकता है?", a: "किसी भी कामकाजी दिन। निकासी शुल्क पहले बताया जाता है।" },
+      { q: "ख़र्च कितना है?", a: "उदाहरण: साल में 1% ज़्यादा यानी ₹1 लाख पर ₹1,000। कभी भी बदल सकती हैं।" },
     ],
     share: "जिससे पूछती हैं, उसे भेजें",
     shareText: "निवेश करने से पहले इसे एक बार देख लो:",
@@ -361,9 +450,14 @@ const hi: Copy = {
     close: "बंद करें",
   },
   bar: {
-    check: "मेरे फ़ंड जाँचें",
+    check: "फ़ंड जाँचें",
+    situation: "मेरी स्थिति",
+    talk: "बात करें",
     share: "यह पेज भेजें",
-    talk: "कॉल या WhatsApp",
+  },
+  sheet: {
+    title: "आप कहाँ से शुरू कर रही हैं?",
+    close: "बंद करें",
   },
   footer: {
     about: "PL Capital के लिए एक प्रोटोटाइप। सिर्फ़ नमूना डेटा; कुछ भी लिया या सेव नहीं किया जाता।",
@@ -390,9 +484,9 @@ export const spaceTestLabels: [keyof SpaceTest, string][] = [
 
 export const reasoning: Record<"hero" | "check" | "doors" | "trust" | "help", SpaceTest> = {
   hero: {
-    problem: "“Is this for someone like me?” She asks a man about her money today and wants to stop.",
-    tradeoff: "Nothing above it. The doors for S1, S3 and S4 sit one scroll down.",
-    why: "Her own unanswered messages say “this is you” faster than a product list, which would make her diagnose herself.",
+    problem: "“Is this for someone like me?” She keeps asking a kind but busy colleague, and it has started to feel a little embarrassing.",
+    tradeoff: "Nothing above it. The doors for S1, S3 and S4 sit one scroll down, and one tap away in the bottom bar.",
+    why: "Her own chat says “this is you” faster than a product list. He is kind, not a villain: he may be the approver we need on side. The line is “you don’t have to depend”.",
     action: "Taps “Check my funds” or “Find my situation”.",
     value: "Starts the S2 journey: KYC already done, existing money, converts in days (1.61 crore women MF investors, AMFI-CRISIL 2026).",
   },
@@ -405,10 +499,10 @@ export const reasoning: Record<"hero" | "check" | "doors" | "trust" | "help", Sp
   },
   doors: {
     problem: "“This isn’t me. Where’s my path?”",
-    tradeoff: "About one screen.",
-    why: "Choosing costs her no data; guessing her segment would often be wrong. Door 2 opens the check in place instead of sending her back up.",
+    tradeoff: "About one screen. On a phone the bottom bar also opens the four doors as a sheet, in thumb reach.",
+    why: "Choosing costs her no data; guessing her segment would often be wrong. The doors stay a list, not a carousel: hiding three of four choices behind a swipe defeats choosing.",
     action: "Picks her door, then its one ask.",
-    value: "Routes S1 to KYC, S3 to an advisor, S4 to a senior RM.",
+    value: "Routes S1 to KYC, S3 to an advisor, S4 to a senior RM. The product comparison sits inside doors 3 and 4, where it answers her question.",
   },
   trust: {
     problem: "“Is this a fraud? And what will he ask?”",
@@ -425,6 +519,36 @@ export const reasoning: Record<"hero" | "check" | "doors" | "trust" | "help", Sp
     value: "Recovers visits that would otherwise leave. The web has no push, so a consented way back is the retention mechanism.",
   },
 };
+
+/** The gender lens, one per door, shown with ?why=1 inside each door. */
+export type Lens = { anyone: string; women: string; page: string };
+export const lensLabels: [keyof Lens, string][] = [
+  ["anyone", "What anyone here faces"],
+  ["women", "What women add"],
+  ["page", "How the page answers"],
+];
+export const lens: Lens[] = [
+  {
+    anyone: "Doesn’t understand investing.",
+    women: "Fear of losing “her” money, no one to ask without being judged, money kept private.",
+    page: "The money’s journey in four steps; how many women already invest (AMFI data only); a reminder, not pressure.",
+  },
+  {
+    anyone: "A scattered portfolio she isn’t sure about.",
+    women: "Keeps asking a male friend, who tires of it; feels dependent.",
+    page: "“Stop asking around”: check it yourself, then share the result if she wants.",
+  },
+  {
+    anyone: "No time to manage wealth.",
+    women: "Wants help without a new dependency; needs to trust whoever she hires.",
+    page: "You stay in charge: stocks in your name, a named manager, regular reports, 80+ years. No promise of returns.",
+  },
+  {
+    anyone: "Complexity and privacy.",
+    women: "Has to be taken seriously as the decision-maker, not the “wife of”.",
+    page: "Private, senior, unhurried; speaks to her as the owner. No urgency: AIF lock-ins and suitability are explained, not glossed.",
+  },
+];
 
 export function pickLang(param: string | undefined, acceptLanguage: string | null): Lang {
   if (param === "hi" || param === "en") return param;

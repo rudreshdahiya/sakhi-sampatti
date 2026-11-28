@@ -1,0 +1,10 @@
+{
+  "source": "touchine-ojo/OJO-Design-Skills",
+  "ref": "main",
+  "target": "claude-code",
+  "targetName": "Claude Code",
+  "home": "/Users/rudresh/.claude",
+  "dest": "/Users/rudresh/WebApp for Women/.claude/skills",
+  "installedAt": "20261128T064247Z",
+  "skills": ["app-ui-ux-best-practices"]
+}

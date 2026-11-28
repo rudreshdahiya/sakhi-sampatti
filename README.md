@@ -30,7 +30,7 @@ app/
   page.css               page styles; tokens.css and base.css come from the Hallmark scaffold
   lib/copy.ts            every visible string, English and Hindi, plus the reasoning notes
   lib/sample.ts          sample portfolios and demo OTP helpers
-  components/            PortfolioCheck, Doors, CallbackForm, ShareButton, StickyBar (client components)
+  components/            HeroChat (GSAP), PortfolioCheck, Doors, CompareCards (Embla), CallbackForm, ShareButton, StickyBar
   api/check/start        validates PAN, mobile and consent; returns a demo OTP
   api/check/verify       checks the OTP; returns a sample report
   api/callback           validates a callback or reminder request; stores nothing
@@ -40,7 +40,7 @@ docs/PRD.md              product requirements
 
 ## Design
 
-Martel (heads) and Mukta (text), both drawn for Latin and Devanagari; warm paper, aubergine ink, one marigold field. Built and linted with [Hallmark](https://github.com/Nutlope/hallmark); v0.1 used its Specimen theme, replaced after review because it read as a private bank. Lint the page against Hallmark's gates with the dev server running:
+Martel (heads) and Mukta (text), both drawn for Latin and Devanagari; warm paper, aubergine ink, one marigold field. Built and linted with [Hallmark](https://github.com/Nutlope/hallmark); v0.1 used its Specimen theme, replaced after review because it read as a private bank. Audited mobile first with OJO's `app-ui-ux-best-practices` references (in `.claude/skills/`). Motion: GSAP (`useGSAP` only) for the one hero chat sequence; Embla for the MF / PMS / AIF comparison cards. Lint the page against Hallmark's gates with the dev server running:
 
 ```bash
 npm i -g puppeteer-core   # once, for the browser checks

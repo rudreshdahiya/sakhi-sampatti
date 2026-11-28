@@ -7,6 +7,7 @@ import Doors from "@/app/components/Doors";
 import CallbackForm from "@/app/components/CallbackForm";
 import ShareButton from "@/app/components/ShareButton";
 import StickyBar from "@/app/components/StickyBar";
+import HeroChat from "@/app/components/HeroChat";
 
 // Language, source and the reasoning toggle all come from the request, so the route renders per request.
 export const instant = false;
@@ -67,33 +68,16 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       <main id="main">
         <section className="hero" aria-labelledby="hero-head">
+          {/* Desktop: text left, chat right. Phone: headline, chat, then the button, all on the first screen. */}
           <div className="container hero__inner">
-            <div className="hero__text">
-              <h1 id="hero-head">{t.hero.head}</h1>
-              <p className="lead hero__lead">{by ? `${fmt(t.hero.sentBy, by)} ` : ""}{t.hero.lead}</p>
-              <div className="hero__actions">
-                <a className="btn btn--primary" href="#check" data-event="hero-check">{t.hero.primary}</a>
-                <a className="btn btn--quiet" href="#doors" data-event="hero-doors">{t.hero.secondary}</a>
-              </div>
-              <p className="hero__terms">{t.hero.terms}</p>
+            <h1 id="hero-head" className="hero__head">{t.hero.head}</h1>
+            <p className="lead hero__lead">{by ? `${fmt(t.hero.sentBy, by)} ` : ""}{t.hero.lead}</p>
+            <HeroChat t={t.hero} />
+            <div className="hero__actions">
+              <a className="btn btn--primary" href="#check" data-event="hero-check">{t.hero.primary}</a>
+              <a className="btn btn--quiet" href="#doors" data-event="hero-doors">{t.hero.secondary}</a>
             </div>
-
-            <figure className="chat" aria-label={t.hero.chatAlt}>
-              <div className="chat__thread">
-                <p className="chat__who">{t.hero.chatWho}</p>
-                {t.hero.chat.map((m) => (
-                  <p className="bubble bubble--me" key={m.text}>
-                    {m.text} <time className="bubble__when">{m.when}</time>
-                  </p>
-                ))}
-                <p className="chat__seen">{t.hero.seen}</p>
-              </div>
-              <div className="chat__answer">
-                <p className="chat__who chat__who--sakhi">{t.hero.answerWho}</p>
-                <p className="bubble bubble--sakhi">{t.hero.answer}</p>
-                <a className="textlink" href="#check" data-event="hero-preview">{t.hero.answerLink}</a>
-              </div>
-            </figure>
+            <p className="hero__terms">{t.hero.terms}</p>
           </div>
           <div className="container"><Why on={why} k="hero" /></div>
         </section>
@@ -122,7 +106,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div className="container">
             <h2 id="doors-head">{t.doors.head}</h2>
             <Why on={why} k="doors" />
-            <Doors t={t.doors} help={t.help} check={t.check} lang={lang} shareUrl={shareUrl} sample={sample} />
+            <Doors t={t.doors} help={t.help} check={t.check} compare={t.compare} lang={lang} shareUrl={shareUrl} sample={sample} why={why} />
           </div>
         </section>
 
@@ -176,7 +160,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
       </footer>
 
-      <StickyBar t={t.bar} shareUrl={shareUrl} shareText={t.trust.shareText} />
+      <StickyBar t={t.bar} sheet={t.sheet} doors={t.doors.tabs} shareUrl={shareUrl} shareText={t.trust.shareText} />
     </div>
   );
 }

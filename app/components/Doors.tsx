@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
-import type { Copy, Lang } from "@/app/lib/copy";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lens, lensLabels, type Copy, type Lang } from "@/app/lib/copy";
 import type { Report } from "@/app/lib/sample";
 import CallbackForm from "./CallbackForm";
+import CompareCards from "./CompareCards";
 import PortfolioCheck from "./PortfolioCheck";
 
 const noop = () => () => {};
@@ -19,21 +20,32 @@ export default function Doors({
   t,
   help,
   check,
+  compare,
   lang,
   shareUrl,
   sample,
+  why,
 }: {
   t: Copy["doors"];
   help: Copy["help"];
   check: Copy["check"];
+  compare: Copy["compare"];
   lang: Lang;
   shareUrl: string;
   sample: Report;
+  why: boolean;
 }) {
   const [active, setActive] = useState(0);
   // False on the server and in the first paint, so every panel shows when scripting is off.
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // The bottom bar's door sheet picks a door from anywhere on the page.
+  useEffect(() => {
+    const on = (e: Event) => setActive((e as CustomEvent<number>).detail);
+    window.addEventListener("sakhi:door", on);
+    return () => window.removeEventListener("sakhi:door", on);
+  }, []);
 
   function onKey(e: React.KeyboardEvent, i: number) {
     const n = t.tabs.length;
@@ -77,37 +89,58 @@ export default function Doors({
       <div className="doors__panels">
         <section {...panel(0)}>
           <h3>{t.s1.head}</h3>
-          <dl className="map">
-            {t.s1.map.map(([k, v]) => (
-              <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+          <ol className="journey">
+            {t.s1.journey.map(([title, body]) => (
+              <li key={title}><b>{title}</b><span>{body}</span></li>
             ))}
-          </dl>
+          </ol>
+          <p className="door__proof">
+            <b>{t.s1.proof}</b> <small>{t.s1.proofSource}</small>
+          </p>
           <KycAsk t={t.s1} />
+          <Lens on={why} i={0} />
         </section>
 
         <section {...panel(1)}>
           <h3>{t.s2.head}</h3>
           {/* Opens the check in place instead of sending her back up the page. */}
           {(!mounted || active === 1) && <PortfolioCheck t={check} lang={lang} shareUrl={shareUrl} sample={sample} start="form" />}
+          <Lens on={why} i={1} />
         </section>
 
         <section {...panel(2)}>
           <h3>{t.s3.head}</h3>
-          <dl className="myths">
-            {t.s3.myths.map(([m, f]) => (
-              <div key={m}><dt>{m}</dt><dd>{f}</dd></div>
-            ))}
-          </dl>
+          <ul className="door__points">
+            {t.s3.points.map((p) => <li key={p}>{p}</li>)}
+          </ul>
+          {(!mounted || active === 2) && <CompareCards t={compare} start={1} />}
           <FitCheck t={t.s3} />
+          <Lens on={why} i={2} />
         </section>
 
         <section {...panel(3)}>
           <h3>{t.s4.head}</h3>
-          <p>{t.s4.body}</p>
+          <p className="door__body">{t.s4.body}</p>
+          {(!mounted || active === 3) && <CompareCards t={compare} start={2} />}
           <CallbackForm t={help} fixedKind="private" compact />
+          <Lens on={why} i={3} />
         </section>
       </div>
     </div>
+  );
+}
+
+/** The gender lens for a door, shown with ?why=1. */
+function Lens({ on, i }: { on: boolean; i: number }) {
+  if (!on) return null;
+  return (
+    <aside className="why why--lens" lang="en" aria-label="Gender lens for this door">
+      <dl className="why__grid why__grid--3">
+        {lensLabels.map(([k, label]) => (
+          <div key={k}><dt>{label}</dt><dd>{lens[i][k]}</dd></div>
+        ))}
+      </dl>
+    </aside>
   );
 }
 
