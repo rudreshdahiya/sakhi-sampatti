@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Copy } from "@/app/lib/copy";
 import { openSheet } from "@/app/lib/events";
+import { Tick } from "@/app/components/ui";
 
 /** S1: Start my KYC (not built here, said plainly) or Remind me (the Ask sheet's call tab). */
 export function KycActions({ t }: { t: Copy["s1"] }) {
@@ -29,12 +30,20 @@ export function AdvisorCard({ t, book }: { t: Copy["s3"]["advisor"]; book: strin
           <p className="advisor__langs">{t.langs}</p>
         </div>
       </div>
-      <label className="tick">
-        <input type="checkbox" checked={prefer} onChange={(e) => setPrefer(e.target.checked)} data-event="prefer-woman-advisor" />
-        <span>{t.woman}</span>
-      </label>
+      <span className="advisor__prefer" data-event="prefer-woman-advisor">
+        <Tick label={t.woman} checked={prefer} onChange={setPrefer} />
+      </span>
       {prefer && <p className="actions__note">{t.womanNote}</p>}
       <button className="btn" type="button" onClick={() => openSheet({ name: "ask", tab: "call", kind: "advisor" })} data-event="advisor-book">{book}</button>
+    </div>
+  );
+}
+
+/** S4: one quiet action; the private request opens in the sheet instead of a form on the page. */
+export function PrivateAction({ label }: { label: string }) {
+  return (
+    <div className="actions">
+      <button className="btn" type="button" onClick={() => openSheet({ name: "ask", tab: "call", kind: "private" })} data-event="private-request">{label}</button>
     </div>
   );
 }

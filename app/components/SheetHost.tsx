@@ -1,14 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Copy } from "@/app/lib/copy";
+import type { Copy, Lang } from "@/app/lib/copy";
 import type { AskTab, SheetDetail } from "@/app/lib/events";
+import { MicPill, Segment } from "@/app/components/ui";
 import CallbackForm from "./CallbackForm";
 import Sheet from "./Sheet";
 
+type Msg = { role: "user" | "assistant"; content: string; failed?: boolean };
+const MAX_NOTE_MS = 30_000; // Sarvam's sync speech-to-text takes up to 30 seconds.
+
 /** One host for the two sheets, opened from the bottom bar, the nav and section actions. */
-export default function SheetHost({ ask, share, form, shareUrl }: { ask: Copy["ask"]; share: Copy["share"]; form: Copy["form"]; shareUrl: string }) {
+export default function SheetHost({ ask, share, form, shareUrl, lang }: { ask: Copy["ask"]; share: Copy["share"]; form: Copy["form"]; shareUrl: string; lang: Lang }) {
   const [open, setOpen] = useState<SheetDetail | null>(null);
+  // The conversation lives here, so closing and reopening the sheet keeps it.
+  const [chat, setChat] = useState<Msg[]>([]);
   const close = useCallback(() => setOpen(null), []);
 
   useEffect(() => {
@@ -27,26 +33,39 @@ export default function SheetHost({ ask, share, form, shareUrl }: { ask: Copy["a
   }
   return (
     <Sheet title={ask.title} closeLabel={ask.close} onClose={close}>
-      <AskBody t={ask} form={form} start={open.tab ?? "type"} kind={open.kind ?? "call"} />
+      <AskBody t={ask} form={form} lang={lang} chat={chat} setChat={setChat} start={open.tab ?? "type"} kind={open.kind ?? "call"} />
     </Sheet>
   );
 }
 
-function AskBody({ t, form, start, kind }: { t: Copy["ask"]; form: Copy["form"]; start: AskTab; kind: "call" | "remind" | "advisor" }) {
-  const [tab, setTab] = useState<AskTab>(start);
-  const tabs: [AskTab, string][] = [["type", t.tabs.type], ["voice", t.tabs.voice], ["call", t.tabs.call]];
+function AskBody({ t, form, lang, chat, setChat, start, kind }: {
+  t: Copy["ask"]; form: Copy["form"]; lang: Lang; chat: Msg[]; setChat: React.Dispatch<React.SetStateAction<Msg[]>>;
+  start: AskTab; kind: "call" | "remind" | "advisor" | "private";
+}) {
+  // Chat and voice share one composer now, so an old "voice" link opens the chat.
+  const [tab, setTab] = useState<"type" | "call">(start === "call" ? "call" : "type");
+  const [busy, setBusy] = useState(false);
+
+  async function ask(text: string) {
+    const q = text.trim();
+    if (!q || busy) return;
+    const next: Msg[] = [...chat.filter((m) => !m.failed), { role: "user", content: q }];
+    setChat(next);
+    setBusy(true);
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ lang, messages: next.map(({ role, content }) => ({ role, content })) }),
+    }).catch(() => null);
+    const data = res?.ok ? await res.json().catch(() => null) : null;
+    setChat([...next, data?.reply ? { role: "assistant", content: data.reply } : { role: "assistant", content: t.chatError, failed: true }]);
+    setBusy(false);
+  }
+
   return (
     <div className="ask">
-      <div className="seg seg--full" role="radiogroup" aria-label={t.title}>
-        {tabs.map(([k, label]) => (
-          <span key={k}>
-            <input type="radio" name="ask-tab" id={`ask-${k}`} checked={tab === k} onChange={() => setTab(k)} />
-            <label htmlFor={`ask-${k}`}>{label}</label>
-          </span>
-        ))}
-      </div>
-      {tab === "type" && <TypePanel t={t} />}
-      {tab === "voice" && <VoicePanel t={t} />}
+      <Segment label={t.title} value={tab} onChange={setTab} items={[["type", t.tabs.type], ["call", t.tabs.call]]} />
+      {tab === "type" && <ChatPanel t={t} lang={lang} chat={chat} busy={busy} onAsk={ask} />}
       {tab === "call" && <CallbackForm t={form} kind={kind} slots={t.slots} slotsLabel={t.slotsLabel} />}
       <section className="faq" aria-labelledby="faq-head">
         <h3 id="faq-head" className="faq__head">{t.faqLabel}</h3>
@@ -62,78 +81,160 @@ function AskBody({ t, form, start, kind }: { t: Copy["ask"]; form: Copy["form"];
   );
 }
 
-function TypePanel({ t }: { t: Copy["ask"] }) {
-  const [msg, setMsg] = useState("");
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const text = String(new FormData(e.currentTarget).get("q") ?? "").trim();
-    if (!text) return;
-    const res = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "text", text }) }).catch(() => null);
-    setMsg(res?.ok ? t.sent : "");
-  }
-  return (
-    <form className="ask__panel" onSubmit={onSubmit} data-event="ask-type">
-      <label className="field">
-        <span>{t.typeLabel}</span>
-        <textarea name="q" rows={3} className="input input--area" />
-      </label>
-      <button className="btn" type="submit">{t.typeSend}</button>
-      <p className="callback__msg" aria-live="polite">{msg}</p>
-    </form>
-  );
-}
+type Voice = "idle" | "rec" | "working" | "heard" | "error" | "unsupported";
 
-/** Records in the browser only. Nothing leaves the phone in this prototype, and the page says so. */
-function VoicePanel({ t }: { t: Copy["ask"] }) {
-  const [state, setState] = useState<"idle" | "rec" | "ready" | "sent" | "unsupported">("idle");
-  const [url, setUrl] = useState<string | null>(null);
+/**
+ * One composer, like WhatsApp: with nothing typed, the mic shows (tap to talk, or hold and slide left
+ * to cancel); once there is text, Send shows. A voice note becomes editable text first, so she can
+ * fix what was heard before asking. Up to 30 seconds; the audio is not kept.
+ */
+function ChatPanel({ t, lang, chat, busy, onAsk }: { t: Copy["ask"]; lang: Lang; chat: Msg[]; busy: boolean; onAsk: (q: string) => void }) {
+  const [draft, setDraft] = useState("");
+  const [voice, setVoice] = useState<Voice>("idle");
+  const [pill, setPill] = useState(0); // remounting the pill resets it when the 30-second limit stops a note
+  const log = useRef<HTMLOListElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const rec = useRef<MediaRecorder | null>(null);
-  const chunks = useRef<Blob[]>([]);
+  const keep = useRef(true);
+  const timer = useRef<number | undefined>(undefined);
 
-  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  useEffect(() => {
+    const el = log.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [chat.length, busy]);
 
-  async function start() {
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") return setState("unsupported");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const r = new MediaRecorder(stream);
-      chunks.current = [];
-      r.ondataavailable = (e) => chunks.current.push(e.data);
-      r.onstop = () => {
-        stream.getTracks().forEach((tr) => tr.stop());
-        setUrl(URL.createObjectURL(new Blob(chunks.current, { type: r.mimeType })));
-        setState("ready");
-      };
-      rec.current = r;
-      r.start();
-      setState("rec");
-    } catch {
-      setState("unsupported");
+  useEffect(() => () => {
+    window.clearTimeout(timer.current);
+    keep.current = false;
+    if (rec.current?.state === "recording") rec.current.stop();
+  }, []);
+
+  function submit(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!draft.trim() || busy) return;
+    onAsk(draft);
+    setDraft("");
+    setVoice("idle");
+  }
+
+  async function transcribe(blob: Blob) {
+    setVoice("working");
+    const body = new FormData();
+    body.set("file", blob, `note.${blob.type.includes("mp4") ? "mp4" : blob.type.includes("ogg") ? "ogg" : "webm"}`);
+    body.set("lang", lang);
+    const res = await fetch("/api/transcribe", { method: "POST", body }).catch(() => null);
+    const data = res?.ok ? await res.json().catch(() => null) : null;
+    if (data?.text) {
+      setDraft(data.text);
+      setVoice("heard");
+      requestAnimationFrame(() => input.current?.focus());
+    } else {
+      setVoice("error");
     }
   }
 
-  async function send() {
-    await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "voice" }) }).catch(() => null);
-    setState("sent");
+  async function startNote() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") return setVoice("unsupported");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const r = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      keep.current = true;
+      r.ondataavailable = (e) => chunks.push(e.data);
+      r.onstop = () => {
+        window.clearTimeout(timer.current);
+        stream.getTracks().forEach((tr) => tr.stop());
+        if (keep.current && chunks.length) transcribe(new Blob(chunks, { type: r.mimeType }));
+        else setVoice("idle");
+      };
+      rec.current = r;
+      r.start();
+      setVoice("rec");
+      timer.current = window.setTimeout(() => {
+        if (r.state === "recording") r.stop();
+        setPill((k) => k + 1);
+      }, MAX_NOTE_MS);
+    } catch {
+      setVoice("unsupported");
+    }
   }
 
+  function stopNote(reason: string, ms: number) {
+    const r = rec.current;
+    if (!r || r.state !== "recording") return;
+    // Released, tapped or keyed: send it to be heard. Slid away, escaped or too short: drop it.
+    keep.current = (reason === "release" || reason === "tap" || reason === "key") && ms > 600;
+    r.stop();
+  }
+
+  const status =
+    voice === "rec" ? t.voiceLimit :
+    voice === "working" ? t.voiceWorking :
+    voice === "heard" ? t.voiceReady :
+    voice === "error" ? t.voiceError :
+    voice === "unsupported" ? t.voiceUnsupported : "";
+
   return (
-    <div className="ask__panel" data-event="ask-voice">
-      {state === "unsupported" ? (
-        <p>{t.voiceUnsupported}</p>
-      ) : state === "rec" ? (
-        <button className="btn" type="button" onClick={() => rec.current?.stop()}>{t.voiceStop}</button>
-      ) : (
-        <button className="btn btn--quiet" type="button" onClick={start}>{t.voiceStart}</button>
+    <div className="askchat" data-event="ask-chat">
+      <ol className="askchat__log" ref={log} aria-live="polite">
+        <li className="askchat__msg askchat__msg--them">{t.chatHello}</li>
+        {chat.map((m, i) => (
+          <li key={i} className={`askchat__msg askchat__msg--${m.role === "user" ? "me" : "them"}${m.failed ? " askchat__msg--failed" : ""}`}>{m.content}</li>
+        ))}
+        {busy && (
+          <li className="askchat__msg askchat__msg--them askchat__msg--wait">
+            <span className="dots" aria-hidden="true"><i /><i /><i /></span>
+            <span className="sr-only">{t.chatThinking}</span>
+          </li>
+        )}
+      </ol>
+      {chat.length === 0 && !busy && (
+        <div className="starters" role="group" aria-label={t.typeLabel}>
+          {t.starters.map((q) => (
+            <button key={q} type="button" className="chip starters__chip" onClick={() => onAsk(q)} data-event="chat-starter">{q}</button>
+          ))}
+        </div>
       )}
-      {url && (state === "ready" || state === "sent") && (
-        <>
-          <p>{t.voiceReady}</p>
-          <audio controls src={url} />
-          <button className="btn" type="button" onClick={send}>{t.voiceSend}</button>
-        </>
-      )}
-      <p className="callback__msg" aria-live="polite">{state === "sent" ? t.sent : ""}</p>
+      <form className="composer" onSubmit={submit} data-voice={voice}>
+        <label className="sr-only" htmlFor="chat-q">{t.typeLabel}</label>
+        <textarea
+          id="chat-q"
+          ref={input}
+          className="composer__input"
+          rows={1}
+          maxLength={1000}
+          value={draft}
+          placeholder={voice === "rec" ? "" : t.typeLabel}
+          disabled={voice === "rec" || voice === "working"}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            if (voice !== "idle") setVoice("idle");
+          }}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) submit(e); }}
+        />
+        {draft.trim() ? (
+          <button className="composer__send" type="submit" disabled={busy} aria-label={t.typeSend} data-event="chat-send">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+          </button>
+        ) : (
+          <span className="composer__mic" data-event="chat-voice">
+            <MicPill
+              key={pill}
+              ariaLabel={t.voiceStart}
+              disabled={busy || voice === "working" || voice === "unsupported"}
+              onStart={() => { startNote(); }}
+              onStop={({ reason, duration }) => {
+                if (reason === "mic-denied") {
+                  keep.current = false;
+                  setVoice("unsupported");
+                }
+                stopNote(reason, duration);
+              }}
+            />
+          </span>
+        )}
+      </form>
+      <p className={`askchat__note${voice === "error" || voice === "unsupported" ? " askchat__note--warn" : ""}`} aria-live="polite">{status || t.chatNote}</p>
     </div>
   );
 }

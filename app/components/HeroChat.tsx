@@ -8,8 +8,11 @@ import type { Copy } from "@/app/lib/copy";
 gsap.registerPlugin(useGSAP);
 
 /**
- * The hero's one moment of motion: she asks once, "typing…", a kind but busy reply, then her own last
- * bubble ("Got it, I figured it out"): independence, not a rebuke. About two seconds, once. Under reduced motion it shows the finished chat.
+ * The hero's one moment of motion, told like a real chat, with WhatsApp-style day labels (Monday, Tuesday,
+ * Today) so the delay is plain: she asks, asks again, he replies days later,
+ * she has already figured it out, he asks "how??" and she leaves him on seen. Independence, played light;
+ * he stays kind, because he is often the approver. Her messages are always the same colour, on the right.
+ * About three seconds, once. Under reduced motion it shows the finished chat.
  * Chat-like, not a WhatsApp copy: our own colours, no ticks, no phone frame.
  */
 export default function HeroChat({ t }: { t: Copy["hero"] }) {
@@ -19,15 +22,23 @@ export default function HeroChat({ t }: { t: Copy["hero"] }) {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const step = (s: string) => `[data-step="${s}"]`;
         gsap.set("[data-step]", { autoAlpha: 0, y: 8 });
-        gsap
-          .timeline({ defaults: { duration: 0.35, ease: "power3.out" } })
-          .to(step("her"), { autoAlpha: 1, y: 0 }, 0.15)
-          .to("[data-typing]", { autoAlpha: 1, duration: 0.2 }, 0.55)
-          .to("[data-typing]", { autoAlpha: 0, duration: 0.15 }, 1.15)
-          .to(step("him"), { autoAlpha: 1, y: 0 }, 1.2)
-          .to(step("done"), { autoAlpha: 1, y: 0 }, 1.9);
+        const tl = gsap.timeline({ defaults: { duration: 0.3, ease: "power3.out" } });
+        let at = 0.15;
+        t.chat.forEach(([from], i) => {
+          if (from === "day") {
+            tl.to(`[data-step="${i}"]`, { autoAlpha: 1, y: 0, duration: 0.2 }, at);
+            at += 0.2;
+            return;
+          }
+          if (from === "them") {
+            tl.to("[data-typing]", { autoAlpha: 1, duration: 0.15 }, at).to("[data-typing]", { autoAlpha: 0, duration: 0.15 }, at + 0.45);
+            at += 0.5;
+          }
+          tl.to(`[data-step="${i}"]`, { autoAlpha: 1, y: 0 }, at);
+          at += 0.45;
+        });
+        tl.to('[data-step="seen"]', { autoAlpha: 1, y: 0 }, at + 0.2);
       });
       mm.add("(prefers-reduced-motion: reduce)", () => {
         gsap.set("[data-step]", { autoAlpha: 1, y: 0 });
@@ -42,9 +53,17 @@ export default function HeroChat({ t }: { t: Copy["hero"] }) {
         <p className="chat__who">
           {t.chatWho} <span className="chat__typing" data-typing aria-hidden="true">{t.typing}</span>
         </p>
-        <p className="bubble bubble--me" data-step="her">{t.her}</p>
-        <p className="bubble bubble--them" data-step="him">{t.him}</p>
-        <p className="bubble bubble--me bubble--done" data-step="done">{t.herDone}</p>
+        {t.chat.map(([from, text, time], i) =>
+          from === "day" ? (
+            <p key={i} className="chat__day" data-step={i}>{text}</p>
+          ) : (
+            <p key={i} className={`bubble bubble--${from === "me" ? "me" : "them"}`} data-step={i}>
+              <span className="bubble__text">{text}</span>
+              <span className="bubble__time">{time}</span>
+            </p>
+          ),
+        )}
+        <p className="chat__seen" data-step="seen">{t.seen}</p>
       </div>
     </figure>
   );

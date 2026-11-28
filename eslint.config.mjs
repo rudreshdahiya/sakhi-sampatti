@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Vendored Hallmark design skill and its output.
     ".claude/**",
     ".hallmark/**",
+    // Vendored React Bits components, kept as published (they use the "latest ref" pattern).
+    "app/components/bits/**",
   ]),
 ]);
 

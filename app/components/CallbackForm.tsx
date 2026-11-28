@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { Copy } from "@/app/lib/copy";
+import { SendWithUndo, Tick } from "@/app/components/ui";
 
 type Kind = "call" | "remind" | "advisor" | "private";
 const MOBILE_RE = /^[6-9][0-9]{9}$/;
@@ -26,16 +27,25 @@ export default function CallbackForm({
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; field?: "mobile" | "consent" | "slot" } | null>(null);
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [consent, setConsent] = useState(false);
+
+  // Runs before the send starts; an error stops it and says what to fix.
+  function check() {
+    const f = new FormData(formRef.current!);
     const mobile = String(f.get("mobile") ?? "").replace(/\D/g, "");
-    const consent = f.get("consent") === "on";
     if (slots && !slot) return fail("slot", t.slotError);
     if (!MOBILE_RE.test(mobile)) return fail("mobile", t.mobileError);
     if (!consent) return fail("consent", t.consentError);
-    setBusy(true);
     setMsg(null);
+    return true;
+  }
+
+  // After the undo window: the request goes.
+  async function send() {
+    const f = new FormData(formRef.current!);
+    const mobile = String(f.get("mobile") ?? "").replace(/\D/g, "");
+    setBusy(true);
     try {
       const res = await fetch("/api/callback", {
         method: "POST",
@@ -50,13 +60,17 @@ export default function CallbackForm({
     }
   }
 
-  function fail(field: "mobile" | "consent" | "slot", text: string) {
+  function fail(field: "mobile" | "consent" | "slot", text: string): false {
     setMsg({ text, field });
-    requestAnimationFrame(() => document.getElementById(`${id}-${field}`)?.focus());
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`${id}-${field}`);
+      ((field === "consent" ? el?.querySelector("button") : null) ?? el)?.focus();
+    });
+    return false;
   }
 
   return (
-    <form className="callback" onSubmit={onSubmit} noValidate data-event={`callback-${kind}`}>
+    <form className="callback" ref={formRef} onSubmit={(e) => e.preventDefault()} noValidate data-event={`callback-${kind}`}>
       {slots && (
         <fieldset className="field" id={`${id}-slot`} tabIndex={-1}>
           <legend>{slotsLabel}</legend>
@@ -90,19 +104,15 @@ export default function CallbackForm({
           />
         </div>
       </div>
-      <label className="tick">
-        <input
-          id={`${id}-consent`}
-          name="consent"
-          type="checkbox"
-          aria-invalid={msg?.field === "consent" || undefined}
-          aria-describedby={msg?.field === "consent" ? `${id}-msg` : undefined}
-        />
-        <span>{t.consent}</span>
-      </label>
-      <button className="btn" type="submit" disabled={busy} aria-busy={busy || undefined}>
-        {busy ? t.sending : kind === "private" ? t.private : t.submit}
-      </button>
+      <Tick id={`${id}-consent`} label={t.consent} checked={consent} onChange={setConsent} />
+      <SendWithUndo
+        label={kind === "private" ? t.private : t.submit}
+        doneLabel={t.requested}
+        undoLabel={t.undo}
+        check={check}
+        onCommit={send}
+        disabled={busy}
+      />
       <p className="callback__msg" id={`${id}-msg`} aria-live="polite">{msg?.text}</p>
     </form>
   );

@@ -22,26 +22,26 @@
   --tracking-display: -0.015em; --display-weight: 800;
 }
 
-/* Dark: a deep aubergine paper, warm light ink, the marigold as a signal. Chosen, or Auto with a dark system setting. */
+/* Dark, only when chosen (or Auto with a dark system setting): near-neutral plum paper, high-contrast ink, no muddy brown fields. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: oklch(19% 0.025 330); --color-paper-2: oklch(23.5% 0.03 330); --color-paper-3: oklch(29% 0.035 330);
-  --color-field: oklch(26% 0.045 60);
-  --color-ink: oklch(95% 0.012 85); --color-ink-2: oklch(86% 0.015 85); --color-muted: oklch(74% 0.02 80);
-  --color-rule: oklch(34% 0.03 330); --color-rule-2: oklch(50% 0.03 330);
-  --color-accent-deep: oklch(80% 0.13 75); --color-accent-ink: oklch(19% 0.025 330);
-  --color-focus: oklch(78% 0.13 300); --color-error: oklch(74% 0.16 27);
-  --shadow-card: 0 0 0 1px oklch(34% 0.03 330); --shadow-sheet: 0 -8px 24px oklch(8% 0.02 330 / 0.6); --color-scrim: oklch(8% 0.02 330 / 0.6);
+  --color-paper: oklch(17% 0.012 300); --color-paper-2: oklch(21.5% 0.014 300); --color-paper-3: oklch(27% 0.016 300);
+  --color-field: oklch(22% 0.02 300);
+  --color-ink: oklch(97% 0.008 85); --color-ink-2: oklch(90% 0.01 85); --color-muted: oklch(80% 0.012 85);
+  --color-rule: oklch(32% 0.014 300); --color-rule-2: oklch(46% 0.014 300);
+  --color-accent-deep: oklch(82% 0.13 78); --color-accent-ink: oklch(17% 0.012 300);
+  --color-focus: oklch(80% 0.13 300); --color-error: oklch(76% 0.16 27);
+  --shadow-card: 0 0 0 1px oklch(32% 0.014 300); --shadow-sheet: 0 -8px 24px oklch(5% 0.01 300 / 0.6); --color-scrim: oklch(5% 0.01 300 / 0.6);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="auto"] {
     color-scheme: dark;
-    --color-paper: oklch(19% 0.025 330); --color-paper-2: oklch(23.5% 0.03 330); --color-paper-3: oklch(29% 0.035 330);
-    --color-field: oklch(26% 0.045 60);
-    --color-ink: oklch(95% 0.012 85); --color-ink-2: oklch(86% 0.015 85); --color-muted: oklch(74% 0.02 80);
-    --color-rule: oklch(34% 0.03 330); --color-rule-2: oklch(50% 0.03 330);
-    --color-accent-deep: oklch(80% 0.13 75); --color-accent-ink: oklch(19% 0.025 330);
-    --color-focus: oklch(78% 0.13 300); --color-error: oklch(74% 0.16 27);
-    --shadow-card: 0 0 0 1px oklch(34% 0.03 330); --shadow-sheet: 0 -8px 24px oklch(8% 0.02 330 / 0.6); --color-scrim: oklch(8% 0.02 330 / 0.6);
+    --color-paper: oklch(17% 0.012 300); --color-paper-2: oklch(21.5% 0.014 300); --color-paper-3: oklch(27% 0.016 300);
+    --color-field: oklch(22% 0.02 300);
+    --color-ink: oklch(97% 0.008 85); --color-ink-2: oklch(90% 0.01 85); --color-muted: oklch(80% 0.012 85);
+    --color-rule: oklch(32% 0.014 300); --color-rule-2: oklch(46% 0.014 300);
+    --color-accent-deep: oklch(82% 0.13 78); --color-accent-ink: oklch(17% 0.012 300);
+    --color-focus: oklch(80% 0.13 300); --color-error: oklch(76% 0.16 27);
+    --shadow-card: 0 0 0 1px oklch(32% 0.014 300); --shadow-sheet: 0 -8px 24px oklch(5% 0.01 300 / 0.6); --color-scrim: oklch(5% 0.01 300 / 0.6);
   }
 }

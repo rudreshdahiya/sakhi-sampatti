@@ -4,6 +4,8 @@ import { useId, useState } from "react";
 import { fmt, type Copy, type Lang } from "@/app/lib/copy";
 import type { Report } from "@/app/lib/sample";
 import { openSheet } from "@/app/lib/events";
+import { Tick } from "@/app/components/ui";
+import OtpInput from "@/app/components/OtpInput";
 
 type Step =
   | { name: "preview" }
@@ -40,6 +42,7 @@ export default function PortfolioCheck({
   const [step, setStep] = useState<Step>(start === "form" ? { name: "form" } : { name: "preview" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ field: Field; text: string } | null>(null);
+  const [otp, setOtp] = useState("");
 
   async function post(url: string, payload: unknown) {
     const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
@@ -50,7 +53,8 @@ export default function PortfolioCheck({
     setError({ field, text });
     requestAnimationFrame(() => {
       const el = document.getElementById(`${id}-${field}`);
-      if (el instanceof HTMLElement) el.focus();
+      const target = field === "consent" ? el?.querySelector("button") : el;
+      if (target instanceof HTMLElement) target.focus();
     });
   }
 
@@ -69,6 +73,7 @@ export default function PortfolioCheck({
     try {
       const { ok, data } = await post("/api/check/start", { pan, mobile, goal, consent });
       if (!ok) return fail(data.error === "mobile" ? "mobile" : "pan", data.error === "mobile" ? w.mobileError : data.error === "pan" ? w.panError : w.network);
+      setOtp("");
       setStep({ name: "otp", token: data.token, masked: data.masked, demoOtp: data.demoOtp });
     } catch {
       fail("form", w.network);
@@ -77,10 +82,9 @@ export default function PortfolioCheck({
     }
   }
 
-  async function onVerify(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (step.name !== "otp") return;
-    const otp = String(new FormData(e.currentTarget).get("otp") ?? "").replace(/\D/g, "");
+  // Runs from the button, or by itself once the sixth digit is in (typed, pasted or autofilled from the SMS).
+  async function verify(otp: string) {
+    if (step.name !== "otp" || busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -92,6 +96,11 @@ export default function PortfolioCheck({
     } finally {
       setBusy(false);
     }
+  }
+
+  function onVerify(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    verify(otp);
   }
 
   function toForm() {
@@ -115,9 +124,17 @@ export default function PortfolioCheck({
           </dl>
           <h3 className="report__lead">{sample.lead.title}</h3>
           {sample.overlap && <Overlap rows={sample.overlap} caption={sample.lead.title} />}
-          <p className="preview__also">
-            <b>{t.report.foundAlso}:</b> {sample.others.map((o) => o.title).join(", ")}
-          </p>
+          <div className="locked">
+            <p className="locked__head">{fmt(t.report.locked, String(sample.others.length))}</p>
+            <ul className="locked__list">
+              {sample.others.map((o) => (
+                <li key={o.title}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                  <span>{o.title}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
           <button className="btn" type="button" onClick={toForm} data-event="check-open-form">{t.cta}</button>
         </div>
       )}
@@ -161,10 +178,7 @@ export default function PortfolioCheck({
               {w.goals.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
             </select>
           </div>
-          <label className="tick">
-            <input id={`${id}-consent`} name="consent" type="checkbox" aria-invalid={invalid("consent")} aria-describedby={describedBy("consent")} />
-            <span>{w.consent}</span>
-          </label>
+          <Tick id={`${id}-consent`} name="consent" label={w.consent} />
           <p className="check__error" id={`${id}-error`}>{error?.text}</p>
           <button className="btn" type="submit" aria-busy={busy || undefined} disabled={busy} data-event="otp-request">
             {busy ? w.sending : w.send}
@@ -178,21 +192,23 @@ export default function PortfolioCheck({
           <h3>{w.title}</h3>
           <div className="field">
             <label htmlFor={`${id}-otp`}>{fmt(w.otpLabel, step.masked)}</label>
-            <input
+            <OtpInput
               id={`${id}-otp`}
-              name="otp"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              aria-invalid={invalid("otp")}
-              aria-describedby={describedBy("otp") ?? `${id}-otp-demo`}
-              className="input input--otp"
+              value={otp}
+              onValueChange={(v) => {
+                setOtp(v);
+                if (error?.field === "otp") setError(null);
+              }}
+              onComplete={verify}
+              disabled={busy}
+              status={error?.field === "otp" ? "error" : "idle"}
+              message={error?.field === "otp" ? error.text : busy ? w.verifying : ""}
+              aria-describedby={`${id}-otp-demo`}
             />
             <small id={`${id}-otp-demo`}>{fmt(w.otpDemo, step.demoOtp)}</small>
           </div>
-          <p className="check__error" id={`${id}-error`}>{error?.text}</p>
           <div className="check__row">
-            <button className="btn" type="submit" aria-busy={busy || undefined} disabled={busy} data-event="otp-consent">
+            <button className="btn" type="submit" aria-busy={busy || undefined} disabled={busy || otp.length < 6} data-event="otp-consent">
               {busy ? w.verifying : w.verify}
             </button>
             <button className="btn btn--quiet" type="button" onClick={toForm}>{w.change}</button>

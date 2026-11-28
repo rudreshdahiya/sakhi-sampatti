@@ -10,6 +10,9 @@ type Compare = Copy["s3"]["compare"];
  * Mutual fund vs PMS vs AIF, as swipe cards. Each card is ~82% of the viewport so the next one
  * peeks in from the right (she can see there is more). Without JavaScript the row scrolls natively.
  */
+// The four rows that decide fit; withdrawing and fees live in the full comparison an advisor walks through.
+const KEY_ROWS = [0, 1, 2, 5];
+
 export default function CompareCards({ t, start = 0 }: { t: Compare; start?: number }) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", loop: false, startIndex: start, containScroll: "trimSnaps" });
   const [index, setIndex] = useState(start);
@@ -45,9 +48,9 @@ export default function CompareCards({ t, start = 0 }: { t: Compare; start?: num
             <article className="compare__slide" key={c.name} aria-roledescription="slide" aria-label={fmt(t.counter, String(i + 1), String(t.cards.length))} data-active={i === start || undefined}>
               <h4 className="compare__name">{c.name}</h4>
               <dl className="compare__rows">
-                {t.rows.map((r, j) => (
-                  <div key={r}>
-                    <dt>{r}</dt>
+                {KEY_ROWS.filter((j) => j < t.rows.length).map((j) => (
+                  <div key={t.rows[j]}>
+                    <dt>{t.rows[j]}</dt>
                     <dd>{c.values[j]}</dd>
                   </div>
                 ))}

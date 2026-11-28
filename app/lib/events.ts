@@ -3,7 +3,7 @@ import type { Section } from "./copy";
 
 export type SheetName = "ask" | "share";
 export type AskTab = "type" | "voice" | "call";
-export type SheetDetail = { name: SheetName; tab?: AskTab; kind?: "call" | "remind" | "advisor" };
+export type SheetDetail = { name: SheetName; tab?: AskTab; kind?: "call" | "remind" | "advisor" | "private" };
 
 export function openSheet(detail: SheetDetail) {
   window.dispatchEvent(new CustomEvent<SheetDetail>("sakhi:sheet", { detail }));
@@ -12,7 +12,12 @@ export function openSheet(detail: SheetDetail) {
 const KEY = "sakhi-section";
 
 /** Remembers her quick-reply choice. Storage can be blocked (private mode, in-app browsers): never throw. */
+let memory: Section | null = null;
+
 export function saveSection(s: Section) {
+  memory = s;
+  // Set on <html> right away, so the chosen section is visible before the browser scrolls to it.
+  document.documentElement.dataset.section = s;
   try {
     localStorage.setItem(KEY, s);
   } catch {}
@@ -22,10 +27,16 @@ export function saveSection(s: Section) {
 export function readSection(): Section | null {
   try {
     const v = localStorage.getItem(KEY);
-    return v === "watch" || v === "check" || v === "talk" || v === "private" ? v : null;
+    return v === "watch" || v === "check" || v === "talk" || v === "private" ? v : memory;
   } catch {
-    return null;
+    return memory;
   }
+}
+
+/** Any link into a section (story cards, hero, bottom bar) also chooses that section. */
+const HASH_TO_SECTION: Record<string, Section> = { "#watch": "watch", "#watch-actions": "watch", "#check": "check", "#talk": "talk", "#private": "private" };
+export function sectionForHref(href: string | null): Section | null {
+  return href ? HASH_TO_SECTION[href] ?? null : null;
 }
 
 /** Subscribe to quick-reply changes (for useSyncExternalStore). */
@@ -40,7 +51,7 @@ const THEME_KEY = "sakhi-theme";
 
 export function readTheme(): Theme {
   const v = document.documentElement.dataset.theme;
-  return v === "light" || v === "dark" ? v : "auto";
+  return v === "dark" || v === "auto" ? v : "light";
 }
 export function applyTheme(v: Theme) {
   document.documentElement.setAttribute("data-theme", v);
