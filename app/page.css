@@ -342,7 +342,8 @@ html.js[data-section] .stage { border-top: 0; }
 .advisor { display: grid; gap: var(--space-md); justify-items: start; padding: var(--space-lg); background: var(--color-paper-2); border-radius: var(--radius-card); }
 .advisor__label { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
 .advisor__row { display: flex; align-items: center; gap: var(--space-md); }
-.advisor__photo { flex-shrink: 0; width: 72px; height: 72px; border-radius: var(--radius-pill); }
+.advisor__photo { flex-shrink: 0; width: 72px; height: 72px; border-radius: var(--radius-pill); display: grid; place-items: end center; }
+.advisor__glyph { width: 100%; height: 100%; fill: var(--color-rule-2); }
 .advisor__role { font-weight: 600; }
 .advisor__langs { color: var(--color-ink-2); }
 

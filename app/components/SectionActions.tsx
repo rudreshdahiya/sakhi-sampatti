@@ -24,7 +24,13 @@ export function AdvisorCard({ t, book }: { t: Copy["s3"]["advisor"]; book: strin
     <div className="advisor">
       <p className="advisor__label">{t.label}</p>
       <div className="advisor__row">
-        <div className="advisor__photo" data-slot="advisor" data-alt={t.photo} role="img" aria-label={t.photo} />
+        <div className="advisor__photo" data-slot="advisor" data-alt={t.photo} role="img" aria-label={t.photo}>
+          {/* Stand-in until a real photo goes in this slot (an <img> here hides it) */}
+          <svg className="advisor__glyph" viewBox="0 0 72 72" aria-hidden="true">
+            <circle cx="36" cy="28" r="12" />
+            <path d="M14 64c3-12 12-18 22-18s19 6 22 18" />
+          </svg>
+        </div>
         <div className="advisor__text">
           <p className="advisor__role">{t.role}</p>
           <p className="advisor__langs">{t.langs}</p>
