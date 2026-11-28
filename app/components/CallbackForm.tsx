@@ -50,7 +50,7 @@ export default function CallbackForm({
       const res = await fetch("/api/callback", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: f.get("name"), mobile, kind, slot, consent }),
+        body: JSON.stringify({ mobile, kind, slot, consent }),
       });
       setMsg({ text: res.ok ? t.done : t.network });
     } catch {
@@ -85,10 +85,6 @@ export default function CallbackForm({
         </fieldset>
       )}
       <div className="callback__fields">
-        <div className="field">
-          <label htmlFor={`${id}-name`}>{t.name}</label>
-          <input id={`${id}-name`} name="name" autoComplete="given-name" className="input" />
-        </div>
         <div className="field">
           <label htmlFor={`${id}-mobile`}>{t.mobile}</label>
           <input

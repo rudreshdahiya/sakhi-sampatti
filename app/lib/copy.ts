@@ -32,7 +32,7 @@ const en = {
     auto: "Auto",
   },
   hero: {
-    head: "Figured it out myself.",
+    head: "Your money. Your say.",
     primary: "Where do I start?",
     terms: "Free to look around. Nothing to download.",
     chatAlt: "Illustration: she asks a colleague about her SIP twice; he replies days later; she has already figured it out, and leaves his “how??” on seen",
@@ -49,19 +49,19 @@ const en = {
       ["them", "wait, how??", "11:51"],
     ],
     seen: "Seen 11:52",
-    line: "You manage every rupee at home. Your investments are next.",
+    line: "Start, check, grow or protect it, in your language and at your pace. Here, nobody decides for you.",
   },
   quick: {
     you: "You",
     change: "Change",
     all: "All paths",
-    q: "Where are you with your money?",
-    chips: ["I haven’t started yet", "I invest, not sure it’s working", "I want it managed", "It’s complex, I’d like privacy"],
+    q: "Where would you like to begin?",
+    chips: ["I'm new to investing", "I invest, but I'm not sure it's right", "I want someone I trust to manage it", "Large wealth, private conversation"],
     modes: ["Watch", "Check", "Talk", "Private"],
-    previews: ["3 short videos, then start", "A free check of your funds", "Compare, then meet an advisor", "A senior person calls you"],
+    previews: ["Understand first, then start", "See what you have, free", "Find your advisor in four taps", "A senior advisor, only with you"],
   },
   s1: {
-    head: "You’ve been saving for years. Now let that saving grow, at your pace.",
+    head: "Understand first. Then start.",
     journeyLabel: "Where your money goes",
     journey: [
       ["Your bank", "You pay from your own account."],
@@ -86,7 +86,7 @@ const en = {
     end: "Now you know exactly where your money goes.",
   },
   check: {
-    head: "You started investing on your own. Now see the whole picture on your own.",
+    head: "See what you have. Then make it better.",
     panels: [
       { title: "Look first", body: "Yours will look like this." },
       { title: "One OTP is consent", body: "Nothing is fetched before the code." },
@@ -149,7 +149,7 @@ const en = {
     end: "Now you can explain your own funds, line by line.",
   },
   s3: {
-    head: "You built this. Hand us the work; the decisions stay yours.",
+    head: "No time? Hand us the work. The decisions stay yours.",
     compare: {
       label: "Mutual fund, PMS or AIF",
       note: "Sample figures for this prototype; confirm current rules before investing.",
@@ -175,7 +175,7 @@ const en = {
     end: "You know what you need. Now pick who does the work.",
   },
   s4: {
-    head: "You decide. We’ll brief you, not around you.",
+    head: "Big decisions. Complete privacy.",
     body: "Money conversations too often go to a husband, brother or son. Here, the call, the brief and the decision are yours.",
     promises: ["We call only your number, at a time you choose.", "Nothing goes to a joint email or to family, unless you ask.", "A senior advisor calls, not a sales team. AIF lock-ins and fees come first, before any decision."],
     action: "Request a private call",
@@ -249,6 +249,7 @@ const en = {
     copied: "Copied. Paste it in any chat.",
     close: "Close",
   },
+  v3: {"heard": {"label": "What women hear about money", "lines": [["This is all complicated. Ask your brother.", "when she wants to start"], ["Sorry!! Will check this weekend.", "when she asks if her SIP is okay"], ["Sir, please sign here.", "in her own advisor meeting"], ["Leave it, the family CA will handle it.", "about the family's wealth"]], "answer": "Not here. Paisa aapka. Faisla aapka."}, "voice": {"cta": "Bas boliye", "sub": "Tell us who you are and what you need, in your language.", "listening": "Listening…", "tryLabel": "Or tap one to try", "tries": ["I've never invested, explain in Marathi", "Are my SIPs working?", "I want someone to manage my money", "I'd like a private conversation about AIF"], "routed": "Taking you there: {}", "heardYou": "You said: {}", "demo": "Prototype: speech is simulated here. Tap an example or type."}, "signin": "Already with PL? Sign in", "s1": {"head": "Understand first. Then start.", "problem": "Never invested? Most of us learnt money at home, not in a fund. Three one-minute videos, then ask anything.", "ask": "Ask your sakhi", "money": "Where does my money go?"}, "s2": {"head": "See what you have. Then make it better.", "problem": "Started on your own, across apps? Being unsure is normal. One OTP shows all of it, in plain words."}, "s3": {"head": "No time? Hand us the work. The decisions stay yours.", "problem": "You built this. You don't have to run it every day, and you don't have to give up the say.", "title": "Find your advisor in four taps", "step": "{} of {}", "back": "Back", "next": "Next", "qs": [["How much would you hand over?", ["Around ₹50 lakh", "₹1 crore or more", "Not sure yet"]], ["What matters most to you?", ["Steady growth", "Faster growth", "Protecting what I have", "Regular income"]], ["How involved do you want to be?", ["A monthly brief", "Only the big decisions", "Show me everything"]], ["Who should we speak with?", ["Only me", "Me and someone I choose"]]], "langQ": "Your advisor speaks", "woman": "Prefer a woman advisor", "result": "Your advisor will know this before you speak", "pick": "Pick a time", "again": "Change answers", "compare": "MF, PMS or AIF: what's the difference?"}, "s4": {"head": "Big decisions. Complete privacy.", "problem": "Growth beyond funds, at a large ticket, without the whole family in the room. You are the one we brief.", "inTitle": "Already with PL?", "inBody": "Sign in to see your PMS and AIF holdings.", "inCta": "Sign in", "newTitle": "New here?", "newBody": "A senior advisor speaks only with you, at a time you choose.", "eligQ": "Which fits you?", "elig": ["I can invest ₹1 crore or more", "I'm an accredited investor", "Not sure yet"], "notSure": "Not sure? Start with a private conversation. Eligibility is checked on the call, never on this page.", "privacyQ": "How should we reach you?", "privacy": ["Only on my own number", "Never on a joint email"], "cta": "Request a private conversation", "signinNote": "Prototype: this links to PL's client login."}, "ask": {"talk": "I'd like to talk to a person", "talkHead": "We'll call you. Pick a time.", "offline": "Prototype: this is a sample answer, pending compliance review."}, "share": {"home": "Sakhi Sampatti: understand your money in your language, and decide for yourself. Paisa aapka. Faisla aapka.", "watch": "I'm learning how mutual funds work, one-minute videos in my language. Watch the first one:", "check": "I checked my funds myself, in plain words, with one OTP. Nothing moves without my yes. Have a look:", "talk": "I'm speaking with a SEBI-regulated advisor at PL Capital. The money stays in my name and goes back only to my bank. Details:", "private": "I'm speaking privately with a senior advisor at PL Capital. Everything stays in my name. Details:", "title": "Send this to someone", "lead": "This is the message they'll get. Change it if you like."}, "bar": {"home": "Home", "ask": "Ask"}},
   footer: {
     about: "A prototype for PL Capital. Sample data only; nothing is fetched or stored.",
     regs: ["SEBI PMS registration INP-XXXXXXXXX (sample)", "SEBI AIF registration IN/AIF/XX-XX/XXXX (sample)", "AMFI-registered mutual fund distributor, ARN-XXXXXX (sample)"],
@@ -279,7 +280,7 @@ const hg: Copy = {
     auto: "Auto",
   },
   hero: {
-    head: "Khud samajh liya.",
+    head: "Paisa aapka. Faisla aapka.",
     primary: "Kahan se shuru karein?",
     terms: "Dekhna free hai. Kuch download nahin.",
     chatAlt: "Chitra: woh office ke ek saathi se apni SIP ke baare mein poochhti hai; woh bhale hain par busy; woh khud samajh leti hai",
@@ -296,19 +297,19 @@ const hg: Copy = {
       ["them", "ruko, kaise??", "11:51"],
     ],
     seen: "Seen 11:52",
-    line: "Ghar ka har rupaya aap sambhalti hain. Ab investments ki baari.",
+    line: "Shuru kijiye, check kijiye, badhaiye ya sambhaliye, apni bhasha mein, apni raftaar se. Yahan aapke liye koi aur faisla nahin karta.",
   },
   quick: {
     you: "Aap",
     change: "Badliye",
     all: "Sab raaste",
-    q: "Aap apne paise ke saath kahan hain?",
-    chips: ["Abhi shuru nahin kiya", "Invest karti hoon, pata nahin kaam kar raha hai", "Main chahti hoon koi sambhale", "Complex hai, privacy chahiye"],
+    q: "Kahan se shuru karein?",
+    chips: ["Investing mere liye naya hai", "Invest karti hoon, par pakka nahin", "Chahti hoon koi bharosemand sambhale", "Badi wealth, private baat"],
     modes: ["Dekhiye", "Check", "Baat", "Private"],
-    previews: ["3 chhote videos, phir shuruaat", "Apne funds ka free check", "Compare kijiye, phir advisor se miliye", "Ek senior vyakti aapko call karega"],
+    previews: ["Pehle samjhiye, phir shuru", "Jo hai woh dekhiye, free", "Chaar tap mein apna advisor", "Senior advisor, sirf aapke saath"],
   },
   s1: {
-    head: "Saalon se aap bachat kar rahi hain. Ab woh bachat badh bhi sakti hai, aapki raftaar se.",
+    head: "Pehle samjhiye. Phir shuru kijiye.",
     journeyLabel: "Aapka paisa kahan jaata hai",
     journey: [
       ["Aapka bank", "Aap apne account se pay karti hain."],
@@ -333,7 +334,7 @@ const hg: Copy = {
     end: "Ab aap jaanti hain ki aapka paisa theek kahan jaata hai.",
   },
   check: {
-    head: "Investing aapne khud shuru ki. Ab poori picture bhi aapke haath mein.",
+    head: "Jo hai, use samjhiye. Phir behtar banaiye.",
     panels: [
       { title: "Pehle dekhiye", body: "Aapki report aisi dikhegi." },
       { title: "Ek OTP, aapki sehmati", body: "Code se pehle kuch nahin liya jaata." },
@@ -396,7 +397,7 @@ const hg: Copy = {
     end: "Ab aap apne funds khud samjha sakti hain, line by line.",
   },
   s3: {
-    head: "Yeh aapne banaya hai. Kaam humein saunpiye, faisle aapke rahenge.",
+    head: "Waqt nahi? Kaam humein dijiye. Faisle aapke.",
     compare: {
       label: "Mutual fund, PMS ya AIF",
       note: "Is prototype ke liye sample figures; invest karne se pehle current rules confirm kariye.",
@@ -422,7 +423,7 @@ const hg: Copy = {
     end: "Aapko pata hai aapko kya chahiye. Ab chuniye kaam kaun karega.",
   },
   s4: {
-    head: "Faisla aapka hai. Jaankari bhi seedhe aapko.",
+    head: "Bade faisle. Poori privacy.",
     body: "Paise ki baat aksar pati, bhai ya bete se hoti hai. Yahan call, jaankari aur faisla, teeno aapke.",
     promises: ["Call sirf aapke number par, aapke chune hue time par.", "Joint email ya family ko kuch nahin jaata, jab tak aap na kahein.", "Senior advisor call karte hain, sales team nahin. AIF ka lock-in aur fees pehle, faisla baad mein."],
     action: "Private call ka request kariye",
@@ -496,6 +497,7 @@ const hg: Copy = {
     copied: "Copy ho gaya. Kisi bhi chat mein paste kariye.",
     close: "Band kariye",
   },
+  v3: {"heard": {"label": "Paise ke baare mein jo aurtein sunti hain", "lines": [["Yeh sab complicated hai, bhaiya se poochh lo.", "jab woh shuru karna chahti hai"], ["Sorry!! Weekend pe check karta hoon.", "jab woh poochhti hai SIP theek hai?"], ["Sir, aap yahan sign kar dijiye.", "uski apni advisor meeting mein"], ["Chhodo, family CA sambhal lenge.", "family ki wealth ke baare mein"]], "answer": "Yahan nahin. Paisa aapka. Faisla aapka."}, "voice": {"cta": "Bas boliye", "sub": "Bataiye aap kaun hain aur kya chahiye, apni bhasha mein.", "listening": "Sun rahe hain…", "tryLabel": "Ya inmein se ek try kijiye", "tries": ["Maine kabhi invest nahi kiya, Marathi mein samjhao", "Kya mere SIP theek chal rahe hain?", "Main chahti hoon koi mera paisa sambhale", "AIF ke baare mein private baat karni hai"], "routed": "Wahan le chalte hain: {}", "heardYou": "Aapne kaha: {}", "demo": "Prototype: yahan bolna simulate kiya gaya hai. Example tap kijiye ya likhiye."}, "signin": "PL ke saath hain? Sign in", "s1": {"head": "Pehle samjhiye. Phir shuru kijiye.", "problem": "Kabhi invest nahi kiya? Humne paisa ghar mein seekha, fund mein nahin. Teen ek-minute ke videos, phir kuch bhi poochhiye.", "ask": "Apni sakhi se poochhiye", "money": "Mera paisa kahan jaata hai?"}, "s2": {"head": "Jo hai, use samjhiye. Phir behtar banaiye.", "problem": "Khud shuru kiya, alag-alag apps par? Confuse hona normal hai. Ek OTP se sab kuch, saaf shabdon mein."}, "s3": {"head": "Waqt nahi? Kaam humein dijiye. Faisle aapke.", "problem": "Yeh aapne banaya hai. Roz sambhalna zaroori nahin, aur faisla chhodna bhi nahin.", "title": "Chaar tap mein apna advisor", "step": "{} / {}", "back": "Peeche", "next": "Aage", "qs": [["Kitna paisa saunpna chahti hain?", ["Lagbhag ₹50 lakh", "₹1 crore ya zyada", "Abhi pakka nahin"]], ["Aapke liye sabse zaroori kya hai?", ["Dheere-dheere badhna", "Tezi se badhna", "Jo hai use bachana", "Har mahine aamdani"]], ["Aap kitna judna chahti hain?", ["Har mahine ek brief", "Sirf bade faisle", "Sab kuch dikhaiye"]], ["Hum kisse baat karein?", ["Sirf mujhse", "Mujhse aur jise main chunoon"]]], "langQ": "Aapke advisor ki bhasha", "woman": "Mahila advisor pasand hai", "result": "Baat se pehle aapke advisor ko yeh pata hoga", "pick": "Samay chuniye", "again": "Jawaab badliye", "compare": "MF, PMS ya AIF: fark kya hai?"}, "s4": {"head": "Bade faisle. Poori privacy.", "problem": "Funds se aage growth, bade amount par, bina poore parivaar ko beech mein laaye. Brief sirf aapko.", "inTitle": "PL ke saath hain?", "inBody": "Apne PMS aur AIF dekhne ke liye sign in kijiye.", "inCta": "Sign in", "newTitle": "Naye hain?", "newBody": "Ek senior advisor sirf aapse baat karenge, aapke chune samay par.", "eligQ": "Aap par kya laagu hota hai?", "elig": ["₹1 crore ya zyada laga sakti hoon", "Main accredited investor hoon", "Abhi pakka nahin"], "notSure": "Pakka nahin? Private baat se shuru kijiye. Eligibility call par check hoti hai, is page par kabhi nahin.", "privacyQ": "Hum aapse kaise sampark karein?", "privacy": ["Sirf mere apne number par", "Joint email par kabhi nahin"], "cta": "Private baat ka request kijiye", "signinNote": "Prototype: yeh PL ke client login se judega."}, "ask": {"talk": "Kisi insaan se baat karni hai", "talkHead": "Hum call karenge. Samay chuniye.", "offline": "Prototype: yeh sample jawaab hai, compliance review baaki."}, "share": {"home": "Sakhi Sampatti: apna paisa apni bhasha mein samjhiye, aur faisla khud kijiye. Paisa aapka. Faisla aapka.", "watch": "Main seekh rahi hoon mutual funds kaise kaam karte hain, apni bhasha mein ek-minute ke videos. Pehla dekho:", "check": "Maine apne funds khud check kiye, saaf shabdon mein, ek OTP se. Meri haan ke bina kuch nahin hota. Dekho:", "talk": "Main PL Capital ke SEBI-regulated advisor se baat kar rahi hoon. Paisa mere naam par rehta hai aur sirf mere bank mein wapas aata hai. Details:", "private": "Main PL Capital ke senior advisor se private baat kar rahi hoon. Sab kuch mere naam par rehta hai. Details:", "title": "Kisi ko bhejiye", "lead": "Unhe yeh message milega. Chahen to badal lijiye."}, "bar": {"home": "Home", "ask": "Poochhiye"}},
   footer: {
     about: "PL Capital ke liye ek prototype. Sirf sample data; kuch liya ya save nahin kiya jaata.",
     regs: ["SEBI PMS registration INP-XXXXXXXXX (sample)", "SEBI AIF registration IN/AIF/XX-XX/XXXX (sample)", "AMFI-registered mutual fund distributor, ARN-XXXXXX (sample)"],
@@ -524,7 +526,7 @@ const hi: Copy = {
     auto: "ऑटो",
   },
   hero: {
-    head: "ख़ुद समझ लिया।",
+    head: "पैसा आपका। फ़ैसला आपका।",
     primary: "कहाँ से शुरू करें?",
     terms: "देखना मुफ़्त है। कुछ डाउनलोड नहीं।",
     chatAlt: "चित्र: वह ऑफ़िस के एक साथी से अपनी SIP के बारे में पूछती है; वे भले हैं पर व्यस्त; वह ख़ुद समझ लेती है",
@@ -541,19 +543,19 @@ const hi: Copy = {
       ["them", "रुको, कैसे??", "11:51"],
     ],
     seen: "देखा 11:52",
-    line: "घर का हर रुपया आप संभालती हैं। अब निवेश की बारी।",
+    line: "शुरू कीजिए, जाँचिए, बढ़ाइए या संभालिए, अपनी भाषा में, अपनी रफ़्तार से। यहाँ आपके लिए कोई और फ़ैसला नहीं करता।",
   },
   quick: {
     you: "आप",
     change: "बदलें",
     all: "सभी रास्ते",
-    q: "आप अपने पैसे के साथ कहाँ हैं?",
-    chips: ["अभी शुरू नहीं किया", "निवेश है, पर पता नहीं काम कर रहा है", "मैं चाहती हूँ कोई संभाले", "उलझा है, निजी बात चाहिए"],
+    q: "कहाँ से शुरू करें?",
+    chips: ["निवेश मेरे लिए नया है", "निवेश है, पर पक्का नहीं", "चाहती हूँ कोई भरोसेमंद संभाले", "बड़ी संपत्ति, निजी बात"],
     modes: ["देखिए", "जाँचिए", "बात कीजिए", "निजी"],
-    previews: ["3 छोटे वीडियो, फिर शुरुआत", "अपने फ़ंड की मुफ़्त जाँच", "तुलना कीजिए, फिर सलाहकार से मिलिए", "एक वरिष्ठ व्यक्ति आपको कॉल करेंगे"],
+    previews: ["पहले समझिए, फिर शुरू", "जो है वो देखिए, मुफ़्त", "चार टैप में अपना सलाहकार", "वरिष्ठ सलाहकार, सिर्फ़ आपके साथ"],
   },
   s1: {
-    head: "सालों से आप बचत कर रही हैं। अब वो बचत बढ़ भी सकती है, आपकी रफ़्तार से।",
+    head: "पहले समझिए। फिर शुरू कीजिए।",
     journeyLabel: "आपका पैसा कहाँ जाता है",
     journey: [
       ["आपका बैंक", "आप अपने खाते से पैसे देती हैं।"],
@@ -578,7 +580,7 @@ const hi: Copy = {
     end: "अब आप जानती हैं कि आपका पैसा ठीक कहाँ जाता है।",
   },
   check: {
-    head: "निवेश आपने ख़ुद शुरू किया। अब पूरी तस्वीर भी आपके हाथ में।",
+    head: "जो है, उसे समझिए। फिर बेहतर बनाइए।",
     panels: [
       { title: "पहले देखें", body: "आपकी रिपोर्ट ऐसी दिखेगी।" },
       { title: "एक OTP, आपकी सहमति", body: "कोड से पहले कुछ नहीं लिया जाता।" },
@@ -641,7 +643,7 @@ const hi: Copy = {
     end: "अब आप अपने फ़ंड ख़ुद समझा सकती हैं, एक-एक करके।",
   },
   s3: {
-    head: "यह आपने बनाया है। काम हमें सौंपिए, फ़ैसले आपके रहेंगे।",
+    head: "समय नहीं? काम हमें दीजिए। फ़ैसले आपके।",
     compare: {
       label: "म्यूचुअल फ़ंड, PMS या AIF",
       note: "इस प्रोटोटाइप के लिए नमूना आँकड़े; निवेश से पहले मौजूदा नियम पक्के करें।",
@@ -667,7 +669,7 @@ const hi: Copy = {
     end: "आपको पता है आपको क्या चाहिए। अब चुनिए काम कौन करेगा।",
   },
   s4: {
-    head: "फ़ैसला आपका है। जानकारी भी सीधे आपको।",
+    head: "बड़े फ़ैसले। पूरी निजता।",
     body: "पैसे की बात अक्सर पति, भाई या बेटे से होती है। यहाँ कॉल, जानकारी और फ़ैसला, तीनों आपके।",
     promises: ["कॉल सिर्फ़ आपके नंबर पर, आपके चुने समय पर।", "जॉइंट ईमेल या परिवार को कुछ नहीं जाता, जब तक आप न कहें।", "सीनियर सलाहकार कॉल करते हैं, सेल्स टीम नहीं। AIF का लॉक-इन और फ़ीस पहले, फ़ैसला बाद में।"],
     action: "निजी कॉल का अनुरोध करें",
@@ -741,6 +743,7 @@ const hi: Copy = {
     copied: "कॉपी हो गया। किसी भी चैट में पेस्ट करें।",
     close: "बंद करें",
   },
+  v3: {"heard": {"label": "पैसे के बारे में जो औरतें सुनती हैं", "lines": [["ये सब मुश्किल है, भैया से पूछ लो।", "जब वो शुरू करना चाहती है"], ["सॉरी!! वीकेंड पर देखता हूँ।", "जब वो पूछती है SIP ठीक है?"], ["सर, आप यहाँ साइन कर दीजिए।", "उसकी अपनी सलाहकार मीटिंग में"], ["छोड़ो, फ़ैमिली CA संभाल लेंगे।", "परिवार की संपत्ति के बारे में"]], "answer": "यहाँ नहीं। पैसा आपका। फ़ैसला आपका।"}, "voice": {"cta": "बस बोलिए", "sub": "बताइए आप कौन हैं और क्या चाहिए, अपनी भाषा में।", "listening": "सुन रहे हैं…", "tryLabel": "या इनमें से एक आज़माइए", "tries": ["मैंने कभी निवेश नहीं किया, मराठी में समझाओ", "क्या मेरे SIP ठीक चल रहे हैं?", "मैं चाहती हूँ कोई मेरा पैसा संभाले", "AIF के बारे में निजी बात करनी है"], "routed": "वहाँ ले चलते हैं: {}", "heardYou": "आपने कहा: {}", "demo": "प्रोटोटाइप: यहाँ बोलना सिम्युलेट किया गया है। उदाहरण टैप करें या लिखें।"}, "signin": "PL के साथ हैं? साइन इन", "s1": {"head": "पहले समझिए। फिर शुरू कीजिए।", "problem": "कभी निवेश नहीं किया? हमने पैसा घर में सीखा, फ़ंड में नहीं। तीन एक-मिनट के वीडियो, फिर कुछ भी पूछिए।", "ask": "अपनी सखी से पूछिए", "money": "मेरा पैसा कहाँ जाता है?"}, "s2": {"head": "जो है, उसे समझिए। फिर बेहतर बनाइए।", "problem": "ख़ुद शुरू किया, अलग-अलग ऐप पर? उलझन होना स्वाभाविक है। एक OTP से सब कुछ, साफ़ शब्दों में।"}, "s3": {"head": "समय नहीं? काम हमें दीजिए। फ़ैसले आपके।", "problem": "ये आपने बनाया है। रोज़ संभालना ज़रूरी नहीं, और फ़ैसला छोड़ना भी नहीं।", "title": "चार टैप में अपना सलाहकार", "step": "{} / {}", "back": "पीछे", "next": "आगे", "qs": [["कितना पैसा सौंपना चाहती हैं?", ["लगभग ₹50 लाख", "₹1 करोड़ या ज़्यादा", "अभी पक्का नहीं"]], ["आपके लिए सबसे ज़रूरी क्या है?", ["धीरे-धीरे बढ़ना", "तेज़ी से बढ़ना", "जो है उसे बचाना", "हर महीने आमदनी"]], ["आप कितना जुड़ना चाहती हैं?", ["हर महीने एक ब्रीफ़", "सिर्फ़ बड़े फ़ैसले", "सब कुछ दिखाइए"]], ["हम किससे बात करें?", ["सिर्फ़ मुझसे", "मुझसे और जिसे मैं चुनूँ"]]], "langQ": "आपके सलाहकार की भाषा", "woman": "महिला सलाहकार पसंद है", "result": "बात से पहले आपके सलाहकार को ये पता होगा", "pick": "समय चुनिए", "again": "जवाब बदलिए", "compare": "MF, PMS या AIF: फ़र्क क्या है?"}, "s4": {"head": "बड़े फ़ैसले। पूरी निजता।", "problem": "फ़ंड से आगे की बढ़त, बड़ी रक़म पर, पूरे परिवार को बीच में लाए बिना। ब्रीफ़ सिर्फ़ आपको।", "inTitle": "PL के साथ हैं?", "inBody": "अपने PMS और AIF देखने के लिए साइन इन कीजिए।", "inCta": "साइन इन", "newTitle": "नए हैं?", "newBody": "एक वरिष्ठ सलाहकार सिर्फ़ आपसे बात करेंगे, आपके चुने समय पर।", "eligQ": "आप पर क्या लागू होता है?", "elig": ["₹1 करोड़ या ज़्यादा लगा सकती हूँ", "मैं accredited investor हूँ", "अभी पक्का नहीं"], "notSure": "पक्का नहीं? निजी बातचीत से शुरू कीजिए। पात्रता कॉल पर जाँची जाती है, इस पेज पर कभी नहीं।", "privacyQ": "हम आपसे कैसे संपर्क करें?", "privacy": ["सिर्फ़ मेरे अपने नंबर पर", "जॉइंट ईमेल पर कभी नहीं"], "cta": "निजी बातचीत का अनुरोध करें", "signinNote": "प्रोटोटाइप: ये PL के क्लाइंट लॉगिन से जुड़ेगा।"}, "ask": {"talk": "किसी इंसान से बात करनी है", "talkHead": "हम कॉल करेंगे। समय चुनिए।", "offline": "प्रोटोटाइप: ये नमूना जवाब है, अनुपालन समीक्षा बाक़ी।"}, "share": {"home": "सखी संपत्ति: अपना पैसा अपनी भाषा में समझिए, और फ़ैसला ख़ुद कीजिए। पैसा आपका। फ़ैसला आपका।", "watch": "मैं सीख रही हूँ म्यूचुअल फ़ंड कैसे काम करते हैं, अपनी भाषा में एक-मिनट के वीडियो। पहला देखो:", "check": "मैंने अपने फ़ंड ख़ुद जाँचे, साफ़ शब्दों में, एक OTP से। मेरी हाँ के बिना कुछ नहीं होता। देखो:", "talk": "मैं PL Capital के SEBI-पंजीकृत सलाहकार से बात कर रही हूँ। पैसा मेरे नाम पर रहता है और सिर्फ़ मेरे बैंक में लौटता है। जानकारी:", "private": "मैं PL Capital के वरिष्ठ सलाहकार से निजी बात कर रही हूँ। सब कुछ मेरे नाम पर रहता है। जानकारी:", "title": "किसी को भेजिए", "lead": "उन्हें ये संदेश मिलेगा। चाहें तो बदल लीजिए।"}, "bar": {"home": "होम", "ask": "पूछिए"}},
   footer: {
     about: "PL Capital के लिए एक प्रोटोटाइप। सिर्फ़ नमूना डेटा; कुछ भी लिया या सेव नहीं किया जाता।",
     regs: ["SEBI PMS रजिस्ट्रेशन INP-XXXXXXXXX (नमूना)", "SEBI AIF रजिस्ट्रेशन IN/AIF/XX-XX/XXXX (नमूना)", "AMFI-पंजीकृत म्यूचुअल फ़ंड डिस्ट्रीब्यूटर, ARN-XXXXXX (नमूना)"],
@@ -769,7 +772,7 @@ const mr: Copy = {
     auto: "ऑटो",
   },
   hero: {
-    head: "मी स्वतः समजून घेतलं.",
+    head: "पैसा तुमचा. निर्णय तुमचा.",
     primary: "कुठून सुरुवात करू?",
     terms: "पाहणं मोफत. काहीही डाउनलोड नाही.",
     chatAlt: "चित्र: ती ऑफिसमधल्या सहकाऱ्याला तिच्या SIP बद्दल विचारते; तो प्रेमळ पण व्यस्त आहे; ती स्वतः समजून घेते",
@@ -786,19 +789,19 @@ const mr: Copy = {
       ["them", "थांब, कसं??", "11:51"],
     ],
     seen: "पाहिलं 11:52",
-    line: "घरचा प्रत्येक रुपया तुम्ही सांभाळता. आता गुंतवणुकीची वेळ.",
+    line: "सुरुवात करा, तपासा, वाढवा किंवा जपा, तुमच्या भाषेत, तुमच्या वेगाने. इथे तुमच्यासाठी दुसरं कोणी निर्णय घेत नाही.",
   },
   quick: {
     you: "तुम्ही",
     change: "बदला",
     all: "सर्व मार्ग",
-    q: "तुमच्या पैशांबाबत तुम्ही कुठे आहात?",
-    chips: ["अजून सुरुवात केली नाही", "गुंतवणूक आहे, पण चालतेय का माहीत नाही", "कोणीतरी सांभाळावं असं वाटतं", "गुंतागुंत आहे, खाजगी बोलायचंय"],
+    q: "कुठून सुरुवात करूया?",
+    chips: ["गुंतवणूक माझ्यासाठी नवी आहे", "गुंतवणूक आहे, पण खात्री नाही", "विश्वासू कोणीतरी सांभाळावं", "मोठी संपत्ती, खाजगी बोलणं"],
     modes: ["पाहा", "तपासा", "बोला", "खाजगी"],
-    previews: ["3 छोटे व्हिडिओ, मग सुरुवात", "तुमच्या फंडची मोफत तपासणी", "तुलना करा, मग सल्लागाराला भेटा", "एक वरिष्ठ व्यक्ती तुम्हाला कॉल करेल"],
+    previews: ["आधी समजून घ्या, मग सुरुवात", "जे आहे ते पाहा, मोफत", "चार टॅपमध्ये तुमचा सल्लागार", "वरिष्ठ सल्लागार, फक्त तुमच्याशी"],
   },
   s1: {
-    head: "वर्षानुवर्षे तुम्ही बचत करताय. आता ती बचत वाढूही शकते, तुमच्या वेगाने.",
+    head: "आधी समजून घ्या. मग सुरुवात करा.",
     journeyLabel: "तुमचे पैसे कुठे जातात",
     journey: [
       ["तुमची बँक", "तुम्ही तुमच्या स्वतःच्या खात्यातून पैसे भरता."],
@@ -823,7 +826,7 @@ const mr: Copy = {
     end: "आता तुम्हाला नक्की माहीत आहे तुमचे पैसे कुठे जातात.",
   },
   check: {
-    head: "गुंतवणूक तुम्ही स्वतः सुरू केली. आता संपूर्ण चित्रही तुमच्या हातात.",
+    head: "जे आहे ते समजून घ्या. मग अधिक चांगलं करा.",
     panels: [
       { title: "आधी पाहा", body: "तुमचा रिपोर्ट असा दिसेल." },
       { title: "एक OTP, तुमची संमती", body: "कोडपूर्वी काहीही घेतलं जात नाही." },
@@ -886,7 +889,7 @@ const mr: Copy = {
     end: "आता तुम्ही तुमचे फंड स्वतः समजावून सांगू शकता, एक-एक करून.",
   },
   s3: {
-    head: "हे तुम्ही उभं केलंय. काम आमच्यावर सोपवा, निर्णय तुमचेच राहतील.",
+    head: "वेळ नाही? काम आमच्याकडे द्या. निर्णय तुमचेच.",
     compare: {
       label: "म्युच्युअल फंड, PMS की AIF",
       note: "या प्रोटोटाइपसाठी नमुना आकडे; गुंतवणुकीआधी सध्याचे नियम खात्री करून घ्या.",
@@ -912,7 +915,7 @@ const mr: Copy = {
     end: "तुम्हाला काय हवंय ते माहीत आहे. आता काम कोण करेल ते निवडा.",
   },
   s4: {
-    head: "निर्णय तुमचा. माहितीही थेट तुम्हालाच.",
+    head: "मोठे निर्णय. पूर्ण गोपनीयता.",
     body: "पैशांची चर्चा अनेकदा पती, भाऊ किंवा मुलाशी होते. इथे कॉल, माहिती आणि निर्णय, तिन्ही तुमचे.",
     promises: ["कॉल फक्त तुमच्या नंबरवर, तुम्ही निवडलेल्या वेळी.", "जॉइंट ईमेल किंवा कुटुंबाला काहीही जात नाही, तुम्ही सांगितल्याशिवाय.", "सिनियर सल्लागार कॉल करतात, सेल्स टीम नाही. AIF चा लॉक-इन आणि फी आधी, निर्णय नंतर."],
     action: "खाजगी कॉलची विनंती करा",
@@ -986,6 +989,7 @@ const mr: Copy = {
     copied: "कॉपी झालं. कोणत्याही चॅटमध्ये पेस्ट करा.",
     close: "बंद करा",
   },
+  v3: {"heard": {"label": "पैशांबद्दल बायका जे ऐकतात", "lines": [["हे सगळं अवघड आहे, दादाला विचार.", "जेव्हा तिला सुरुवात करायची असते"], ["सॉरी!! वीकेंडला बघतो.", "जेव्हा ती विचारते SIP ठीक आहे का?"], ["सर, तुम्ही इथे सही करा.", "तिच्याच सल्लागार मीटिंगमध्ये"], ["राहू दे, फॅमिली CA बघतील.", "कुटुंबाच्या संपत्तीबद्दल"]], "answer": "इथे नाही. पैसा तुमचा. निर्णय तुमचा."}, "voice": {"cta": "फक्त बोला", "sub": "सांगा तुम्ही कोण आहात आणि काय हवंय, तुमच्या भाषेत.", "listening": "ऐकतोय…", "tryLabel": "किंवा यातलं एक वापरून पाहा", "tries": ["मी कधीच गुंतवणूक केली नाही, मराठीत समजवा", "माझे SIP नीट चालू आहेत का?", "माझे पैसे कोणीतरी सांभाळावेत असं वाटतं", "AIF बद्दल खाजगी बोलायचं आहे"], "routed": "तिथे घेऊन जातो: {}", "heardYou": "तुम्ही म्हणालात: {}", "demo": "प्रोटोटाइप: इथे बोलणं सिम्युलेट केलं आहे. उदाहरण टॅप करा किंवा लिहा."}, "signin": "PL सोबत आहात? साइन इन", "s1": {"head": "आधी समजून घ्या. मग सुरुवात करा.", "problem": "कधीच गुंतवणूक केली नाही? आपण पैसे घरात शिकलो, फंडात नाही. तीन एक-मिनिटाचे व्हिडिओ, मग काहीही विचारा.", "ask": "तुमच्या सखीला विचारा", "money": "माझे पैसे कुठे जातात?"}, "s2": {"head": "जे आहे ते समजून घ्या. मग अधिक चांगलं करा.", "problem": "स्वतः सुरुवात केली, वेगवेगळ्या ॲप्सवर? गोंधळ होणं साहजिक आहे. एका OTP ने सगळं, सोप्या शब्दांत."}, "s3": {"head": "वेळ नाही? काम आमच्याकडे द्या. निर्णय तुमचेच.", "problem": "हे तुम्ही उभं केलंय. रोज सांभाळायची गरज नाही, आणि निर्णय सोडायचीही नाही.", "title": "चार टॅपमध्ये तुमचा सल्लागार", "step": "{} / {}", "back": "मागे", "next": "पुढे", "qs": [["किती पैसे सोपवायचे आहेत?", ["सुमारे ₹50 लाख", "₹1 कोटी किंवा जास्त", "अजून नक्की नाही"]], ["तुमच्यासाठी सगळ्यात महत्त्वाचं काय?", ["हळूहळू वाढ", "वेगाने वाढ", "जे आहे ते जपणं", "दर महिन्याला उत्पन्न"]], ["तुम्हाला किती सहभागी व्हायचंय?", ["दर महिन्याला एक ब्रीफ", "फक्त मोठे निर्णय", "सगळं दाखवा"]], ["आम्ही कोणाशी बोलायचं?", ["फक्त माझ्याशी", "माझ्याशी आणि मी निवडलेल्या व्यक्तीशी"]]], "langQ": "तुमच्या सल्लागाराची भाषा", "woman": "महिला सल्लागार आवडेल", "result": "बोलण्याआधी तुमच्या सल्लागाराला हे माहीत असेल", "pick": "वेळ निवडा", "again": "उत्तरं बदला", "compare": "MF, PMS की AIF: फरक काय?"}, "s4": {"head": "मोठे निर्णय. पूर्ण गोपनीयता.", "problem": "फंडांपलीकडची वाढ, मोठ्या रकमेवर, संपूर्ण कुटुंबाला मध्ये न आणता. ब्रीफ फक्त तुम्हाला.", "inTitle": "PL सोबत आहात?", "inBody": "तुमचे PMS आणि AIF पाहण्यासाठी साइन इन करा.", "inCta": "साइन इन", "newTitle": "नवीन आहात?", "newBody": "एक वरिष्ठ सल्लागार फक्त तुमच्याशी बोलतील, तुम्ही निवडलेल्या वेळी.", "eligQ": "तुम्हाला काय लागू होतं?", "elig": ["₹1 कोटी किंवा जास्त गुंतवू शकते", "मी accredited investor आहे", "अजून नक्की नाही"], "notSure": "नक्की नाही? खाजगी बोलण्यापासून सुरुवात करा. पात्रता कॉलवर तपासली जाते, या पानावर कधीच नाही.", "privacyQ": "आम्ही तुमच्याशी कसा संपर्क करावा?", "privacy": ["फक्त माझ्या स्वतःच्या नंबरवर", "जॉइंट ईमेलवर कधीच नाही"], "cta": "खाजगी बोलण्याची विनंती करा", "signinNote": "प्रोटोटाइप: हे PL च्या क्लायंट लॉगिनशी जोडलं जाईल."}, "ask": {"talk": "कोणाशी तरी प्रत्यक्ष बोलायचं आहे", "talkHead": "आम्ही कॉल करू. वेळ निवडा.", "offline": "प्रोटोटाइप: हे नमुना उत्तर आहे, अनुपालन तपासणी बाकी."}, "share": {"home": "सखी संपत्ती: तुमचे पैसे तुमच्या भाषेत समजून घ्या, आणि निर्णय स्वतः घ्या. पैसा तुमचा. निर्णय तुमचा.", "watch": "म्युच्युअल फंड कसे काम करतात हे मी शिकतेय, माझ्या भाषेत एक-मिनिटाचे व्हिडिओ. पहिला बघ:", "check": "मी माझे फंड स्वतः तपासले, सोप्या शब्दांत, एका OTP ने. माझ्या होकाराशिवाय काहीही होत नाही. बघ:", "talk": "मी PL Capital च्या SEBI-नोंदणीकृत सल्लागाराशी बोलतेय. पैसे माझ्या नावावर राहतात आणि फक्त माझ्या बँकेत परत येतात. माहिती:", "private": "मी PL Capital च्या वरिष्ठ सल्लागाराशी खाजगी बोलतेय. सगळं माझ्या नावावर राहतं. माहिती:", "title": "कोणाला तरी पाठवा", "lead": "त्यांना हा मेसेज मिळेल. हवं तर बदला."}, "bar": {"home": "होम", "ask": "विचारा"}},
   footer: {
     about: "PL Capital साठी एक प्रोटोटाइप. फक्त नमुना डेटा; काहीही घेतलं किंवा सेव्ह केलं जात नाही.",
     regs: ["SEBI PMS नोंदणी INP-XXXXXXXXX (नमुना)", "SEBI AIF नोंदणी IN/AIF/XX-XX/XXXX (नमुना)", "AMFI-नोंदणीकृत म्युच्युअल फंड वितरक, ARN-XXXXXX (नमुना)"],

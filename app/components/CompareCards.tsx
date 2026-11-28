@@ -15,7 +15,7 @@ type Compare = Copy["s3"]["compare"];
 const KEY_ROWS = [0, 1, 2, 5];
 
 export default function CompareCards({ t, start = 0 }: { t: Compare; start?: number }) {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", loop: false, startIndex: start, containScroll: "trimSnaps", breakpoints: { "(min-width: 60rem)": { active: false } } });
+  const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", loop: false, startIndex: start, containScroll: "trimSnaps" });
   const [index, setIndex] = useState(start);
   const [canPrev, setCanPrev] = useState(start > 0);
   const [canNext, setCanNext] = useState(start < t.cards.length - 1);

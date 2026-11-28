@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { LANGS, copy, isDeva, pickLang, type Lang } from "@/app/lib/copy";
 import { sampleReport } from "@/app/lib/sample";
-import HeroChat from "@/app/components/HeroChat";
+import HeardLines from "@/app/components/HeardLines";
+import VoiceButton from "@/app/components/VoiceButton";
+import AdvisorMatch from "@/app/components/AdvisorMatch";
+import PrivateDoors from "@/app/components/PrivateDoors";
 import QuickReply, { PathBar } from "@/app/components/QuickReply";
 import ReelStrip from "@/app/components/ReelStrip";
 import PortfolioCheck from "@/app/components/PortfolioCheck";
 import CompareCards from "@/app/components/CompareCards";
-import { AdvisorCard, KycActions, PrivateAction, SheetButton } from "@/app/components/SectionActions";
+import { KycActions, SheetButton } from "@/app/components/SectionActions";
 import SheetHost from "@/app/components/SheetHost";
 import TabBar from "@/app/components/StickyBar";
 import { LangPrompt, ThemeSwitch } from "@/app/components/Prefs";
@@ -56,6 +59,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="container nav__inner">
           <a className="wordmark" href={href({})} aria-label={t.nav.home}>{WORDMARK[lang]}</a>
           <div className="nav__links">
+            <a className="nav__signin nav__desk" href="#signin" data-event="nav-signin">{t.v3.signin}</a>
             <SheetButton name="ask" className="btn btn--quiet btn--nav nav__desk">{t.nav.ask}</SheetButton>
             <SheetButton name="share" className="btn btn--quiet btn--nav nav__desk">{t.nav.share}</SheetButton>
             <details className="settings">
@@ -73,6 +77,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   </div>
                 </div>
                 <ThemeSwitch t={t.nav} />
+                <a className="settings__signin" href="#signin">{t.v3.signin}</a>
               </div>
             </details>
           </div>
@@ -86,10 +91,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <section className="hero" aria-labelledby="hero-head">
           <div className="container hero__inner">
             <div className="hero__copy">
-              <h1 id="hero-head" className="hero__head">{t.hero.head}</h1>
+              <h1 id="hero-head" className="hero__head">{t.hero.head.split(/(?<=[.।])\s+/).map((part) => <span key={part} className="hero__headline">{part}</span>)}</h1>
               <p className="hero__line">{t.hero.line}</p>
+              <VoiceButton label={t.v3.voice.cta} sub={t.v3.voice.sub} />
             </div>
-            <HeroChat t={t.hero} />
+            <HeardLines t={t.v3.heard} />
             <div className="hero__pick" id="where">
               <QuickReply t={t.quick} />
             </div>
@@ -100,18 +106,24 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
         <section className="stage" id="watch" aria-labelledby="watch-head">
           <div className="container stage__inner">
-            <h2 id="watch-head">{t.s1.head}</h2>
+            <div className="stage__head">
+              <h2 id="watch-head">{t.s1.head}</h2>
+              <p className="lead stage__problem">{t.v3.s1.problem}</p>
+            </div>
             <div className="stage__body stage__body--split">
               <ReelStrip t={t.s1} />
               <div className="stage__side">
-                <p className="journey__label">{t.s1.journeyLabel}</p>
-                <ol className="journey">
-                  {t.s1.journey.map(([title, body]) => (
-                    <li key={title}><b>{title}</b><span>{body}</span></li>
-                  ))}
-                </ol>
-                <p className="proof">{t.s1.proof} <small>{t.s1.proofSource}</small></p>
                 <KycActions t={t.s1} />
+                <SheetButton name="ask" className="btn btn--quiet stage__ask">{t.v3.s1.ask}</SheetButton>
+                <details className="more">
+                  <summary>{t.v3.s1.money}</summary>
+                  <ol className="journey">
+                    {t.s1.journey.map(([title, body]) => (
+                      <li key={title}><b>{title}</b><span>{body}</span></li>
+                    ))}
+                  </ol>
+                </details>
+                <p className="proof">{t.s1.proof} <small>{t.s1.proofSource}</small></p>
               </div>
             </div>
           </div>
@@ -119,7 +131,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
         <section className="stage stage--check" id="check" aria-labelledby="check-head">
           <div className="container stage__inner">
-            <h2 id="check-head">{t.check.head}</h2>
+            <div className="stage__head">
+              <h2 id="check-head">{t.check.head}</h2>
+              <p className="lead stage__problem">{t.v3.s2.problem}</p>
+            </div>
             <div className="checkgrid">
               <div className="checkgrid__widget">
                 <PortfolioCheck t={t.check} lang={lang} shareUrl={shareUrl} sample={sample} />
@@ -135,24 +150,30 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
         <section className="stage" id="talk" aria-labelledby="talk-head">
           <div className="container stage__inner">
-            <h2 id="talk-head">{t.s3.head}</h2>
-            <CompareCards t={t.s3.compare} start={1} />
-            <AdvisorCard t={t.s3.advisor} book={t.s3.book} />
+            <div className="stage__head">
+              <h2 id="talk-head">{t.s3.head}</h2>
+              <p className="lead stage__problem">{t.v3.s3.problem}</p>
+            </div>
+            <div className="talkgrid">
+              <AdvisorMatch t={t.v3.s3} />
+              <details className="more more--card">
+                <summary>{t.v3.s3.compare}</summary>
+                <CompareCards t={t.s3.compare} start={1} />
+              </details>
+            </div>
           </div>
         </section>
 
         <section className="stage stage--private" id="private" aria-labelledby="private-head">
-          <div className="container stage__inner private">
-            <div className="private__copy">
+          <div className="container stage__inner">
+            <div className="stage__head">
               <h2 id="private-head">{t.s4.head}</h2>
-              <p className="lead private__body">{t.s4.body}</p>
+              <p className="lead stage__problem">{t.v3.s4.problem}</p>
             </div>
-            <div className="private__card">
-              <ul className="promises">
-                {t.s4.promises.map((x) => <li key={x}>{x}</li>)}
-              </ul>
-              <PrivateAction label={t.s4.action} />
-            </div>
+            <PrivateDoors t={t.v3.s4} />
+            <ul className="promises">
+              {t.s4.promises.map((x) => <li key={x}>{x}</li>)}
+            </ul>
           </div>
         </section>
       </main>
@@ -176,8 +197,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
       </footer>
 
-      <SheetHost ask={t.ask} share={t.share} form={t.form} quick={t.quick} shareUrl={shareUrl} lang={lang} />
-      <TabBar t={t.bar} />
+      <SheetHost ask={t.ask} share={t.share} form={t.form} quick={t.quick} v3={t.v3} shareUrl={shareUrl} lang={lang} />
+      <TabBar t={t.bar} v={t.v3.bar} />
     </div>
   );
 }

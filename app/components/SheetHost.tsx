@@ -1,25 +1,41 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { Copy, Lang } from "@/app/lib/copy";
-import type { AskTab, SheetDetail } from "@/app/lib/events";
-import { MicPill, Segment } from "@/app/components/ui";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { SECTIONS, fmt, type Copy, type Lang, type Section } from "@/app/lib/copy";
+import { readSection, saveSection, subscribeSection, type AskTab, type SheetDetail } from "@/app/lib/events";
+import { useRouter } from "next/navigation";
+import { readIntent } from "@/app/lib/intent";
+import { MicPill } from "@/app/components/ui";
 import { PathCards } from "./QuickReply";
 import CallbackForm from "./CallbackForm";
 import Sheet from "./Sheet";
 
-type Msg = { role: "user" | "assistant"; content: string; failed?: boolean };
+type Kind = "call" | "remind" | "advisor" | "private";
+type Msg = { role: "user" | "assistant"; content: string; failed?: boolean; note?: string } | { role: "card"; kind: Kind };
 const MAX_NOTE_MS = 30_000; // Sarvam's sync speech-to-text takes up to 30 seconds.
 
-/** One host for the two sheets, opened from the bottom bar, the nav and section actions. */
-export default function SheetHost({ ask, share, form, quick, shareUrl, lang }: { ask: Copy["ask"]; share: Copy["share"]; form: Copy["form"]; quick: Copy["quick"]; shareUrl: string; lang: Lang }) {
+type Props = {
+  ask: Copy["ask"]; share: Copy["share"]; form: Copy["form"]; quick: Copy["quick"]; v3: Copy["v3"];
+  shareUrl: string; lang: Lang;
+};
+
+/** One host for the sheets: Ask (the one conversation), My path, Share. */
+export default function SheetHost({ ask, share, form, quick, v3, shareUrl, lang }: Props) {
   const [open, setOpen] = useState<SheetDetail | null>(null);
   // The conversation lives here, so closing and reopening the sheet keeps it.
   const [chat, setChat] = useState<Msg[]>([]);
   const close = useCallback(() => setOpen(null), []);
 
   useEffect(() => {
-    const on = (e: Event) => setOpen((e as CustomEvent<SheetDetail>).detail);
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<SheetDetail>).detail;
+      // A call request from a section drops the call card into the conversation.
+      if (d.name === "ask" && d.tab === "call") {
+        const kind = d.kind ?? "call";
+        setChat((c) => (c.some((m) => m.role === "card") ? c : [...c, { role: "card", kind }]));
+      }
+      setOpen(d);
+    };
     window.addEventListener("sakhi:sheet", on);
     return () => window.removeEventListener("sakhi:sheet", on);
   }, []);
@@ -34,72 +50,35 @@ export default function SheetHost({ ask, share, form, quick, shareUrl, lang }: {
   }
   if (open.name === "share") {
     return (
-      <Sheet title={share.title} closeLabel={share.close} onClose={close}>
-        <ShareBody t={share} url={shareUrl} />
+      <Sheet title={v3.share.title} closeLabel={share.close} onClose={close}>
+        <ShareBody t={share} v={v3.share} url={shareUrl} />
       </Sheet>
     );
   }
   return (
-    <Sheet title={ask.title} closeLabel={ask.close} onClose={close}>
-      <AskBody t={ask} form={form} lang={lang} chat={chat} setChat={setChat} start={open.tab ?? "type"} kind={open.kind ?? "call"} />
+    <Sheet title={v3.s1.ask} closeLabel={ask.close} onClose={close}>
+      <AskBody t={ask} v={v3} quick={quick} form={form} lang={lang} chat={chat} setChat={setChat} start={open.tab ?? "type"} onClose={close} />
     </Sheet>
   );
 }
 
-function AskBody({ t, form, lang, chat, setChat, start, kind }: {
-  t: Copy["ask"]; form: Copy["form"]; lang: Lang; chat: Msg[]; setChat: React.Dispatch<React.SetStateAction<Msg[]>>;
-  start: AskTab; kind: "call" | "remind" | "advisor" | "private";
-}) {
-  // Chat and voice share one composer now, so an old "voice" link opens the chat.
-  const [tab, setTab] = useState<"type" | "call">(start === "call" ? "call" : "type");
-  const [busy, setBusy] = useState(false);
-
-  async function ask(text: string) {
-    const q = text.trim();
-    if (!q || busy) return;
-    const next: Msg[] = [...chat.filter((m) => !m.failed), { role: "user", content: q }];
-    setChat(next);
-    setBusy(true);
-    const res = await fetch("/api/ask", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ lang, messages: next.map(({ role, content }) => ({ role, content })) }),
-    }).catch(() => null);
-    const data = res?.ok ? await res.json().catch(() => null) : null;
-    setChat([...next, data?.reply ? { role: "assistant", content: data.reply } : { role: "assistant", content: t.chatError, failed: true }]);
-    setBusy(false);
-  }
-
-  return (
-    <div className="ask">
-      <Segment label={t.title} value={tab} onChange={setTab} items={[["type", t.tabs.type], ["call", t.tabs.call]]} />
-      {tab === "type" && <ChatPanel t={t} lang={lang} chat={chat} busy={busy} onAsk={ask} />}
-      {tab === "call" && <CallbackForm t={form} kind={kind} slots={t.slots} slotsLabel={t.slotsLabel} />}
-      <section className="faq" aria-labelledby="faq-head">
-        <h3 id="faq-head" className="faq__head">{t.faqLabel}</h3>
-        {t.faqs.map(([q, a]) => (
-          <details className="faq__item" key={q}>
-            <summary>{q}</summary>
-            <p>{a}</p>
-          </details>
-        ))}
-        <p className="faq__flag">{t.faqFlag}</p>
-      </section>
-    </div>
-  );
-}
-
-type Voice = "idle" | "rec" | "working" | "heard" | "error" | "unsupported";
+type Voice = "idle" | "rec" | "working" | "heard" | "demo" | "unsupported";
 
 /**
- * One composer, like WhatsApp: with nothing typed, the mic shows (tap to talk, or hold and slide left
- * to cancel); once there is text, Send shows. A voice note becomes editable text first, so she can
- * fix what was heard before asking. Up to 30 seconds; the audio is not kept.
+ * Ask: one conversation for typing, speaking and "talk to a person". With nothing typed the mic
+ * shows; once there is text, Send. Whatever she says or types is first read for where she wants to
+ * go ("Bas boliye"); if it names a path, the sheet takes her there. Otherwise it is a question.
  */
-function ChatPanel({ t, lang, chat, busy, onAsk }: { t: Copy["ask"]; lang: Lang; chat: Msg[]; busy: boolean; onAsk: (q: string) => void }) {
+function AskBody({ t, v, quick, form, lang, chat, setChat, start, onClose }: {
+  t: Copy["ask"]; v: Copy["v3"]; quick: Copy["quick"]; form: Copy["form"]; lang: Lang;
+  chat: Msg[]; setChat: React.Dispatch<React.SetStateAction<Msg[]>>; start: AskTab; onClose: () => void;
+}) {
+  const router = useRouter();
   const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
   const [voice, setVoice] = useState<Voice>("idle");
-  const [pill, setPill] = useState(0); // remounting the pill resets it when the 30-second limit stops a note
+  const [pill, setPill] = useState(0);
+  const voiceMode = start === "voice";
   const log = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const rec = useRef<MediaRecorder | null>(null);
@@ -117,12 +96,49 @@ function ChatPanel({ t, lang, chat, busy, onAsk }: { t: Copy["ask"]; lang: Lang;
     if (rec.current?.state === "recording") rec.current.stop();
   }, []);
 
-  function submit(e?: React.FormEvent) {
-    e?.preventDefault();
-    if (!draft.trim() || busy) return;
-    onAsk(draft);
+  function go(section: Section, to: Lang | null) {
+    window.setTimeout(() => {
+      onClose();
+      saveSection(section, "top");
+      if (to && to !== lang) router.push(`/?lang=${to}`);
+    }, 1100);
+  }
+
+  async function handle(text: string) {
+    const q = text.trim();
+    if (!q || busy) return;
     setDraft("");
     setVoice("idle");
+    const intent = readIntent(q);
+    if (intent.section) {
+      const where = quick.chips[SECTIONS.indexOf(intent.section)];
+      setChat((c) => [...c, { role: "user", content: q }, { role: "assistant", content: fmt(v.voice.routed, where) }]);
+      go(intent.section, intent.lang);
+      return;
+    }
+    const history = chat.filter((m): m is Extract<Msg, { role: "user" | "assistant" }> => m.role !== "card" && !m.failed);
+    const next = [...history, { role: "user" as const, content: q }];
+    setChat((c) => [...c, { role: "user", content: q }]);
+    setBusy(true);
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ lang, messages: next.map(({ role, content }) => ({ role, content })) }),
+    }).catch(() => null);
+    const data = res?.ok ? await res.json().catch(() => null) : null;
+    // No model in the prototype? The vetted sample answers still work, labelled as samples.
+    const faq = t.faqs.find(([fq]) => fq === q);
+    const reply: Msg = data?.reply
+      ? { role: "assistant", content: data.reply }
+      : faq
+        ? { role: "assistant", content: faq[1], note: v.ask.offline }
+        : { role: "assistant", content: t.chatError, failed: true };
+    setChat((c) => [...c, reply]);
+    setBusy(false);
+  }
+
+  function talk() {
+    setChat((c) => (c.some((m) => m.role === "card") ? c : [...c, { role: "user", content: v.ask.talk }, { role: "card", kind: "call" }]));
   }
 
   async function transcribe(blob: Blob) {
@@ -137,7 +153,7 @@ function ChatPanel({ t, lang, chat, busy, onAsk }: { t: Copy["ask"]; lang: Lang;
       setVoice("heard");
       requestAnimationFrame(() => input.current?.focus());
     } else {
-      setVoice("error");
+      setVoice("demo");
     }
   }
 
@@ -170,7 +186,6 @@ function ChatPanel({ t, lang, chat, busy, onAsk }: { t: Copy["ask"]; lang: Lang;
   function stopNote(reason: string, ms: number) {
     const r = rec.current;
     if (!r || r.state !== "recording") return;
-    // Released, tapped or keyed: send it to be heard. Slid away, escaped or too short: drop it.
     keep.current = (reason === "release" || reason === "tap" || reason === "key") && ms > 600;
     r.stop();
   }
@@ -179,16 +194,33 @@ function ChatPanel({ t, lang, chat, busy, onAsk }: { t: Copy["ask"]; lang: Lang;
     voice === "rec" ? t.voiceLimit :
     voice === "working" ? t.voiceWorking :
     voice === "heard" ? t.voiceReady :
-    voice === "error" ? t.voiceError :
+    voice === "demo" ? v.voice.demo :
     voice === "unsupported" ? t.voiceUnsupported : "";
+  const empty = chat.length === 0;
 
   return (
     <div className="askchat" data-event="ask-chat">
+      {(voiceMode || voice === "demo") && empty && (
+        <div className="speak">
+          <p className="speak__sub">{v.voice.sub}</p>
+          <p className="speak__try">{v.voice.tryLabel}</p>
+          <div className="starters">
+            {v.voice.tries.map((q) => (
+              <button key={q} type="button" className="chip starters__chip" onClick={() => handle(q)} data-event="voice-try">“{q}”</button>
+            ))}
+          </div>
+        </div>
+      )}
       <ol className="askchat__log" ref={log} aria-live="polite">
         <li className="askchat__msg askchat__msg--them">{t.chatHello}</li>
-        {chat.map((m, i) => (
-          <li key={i} className={`askchat__msg askchat__msg--${m.role === "user" ? "me" : "them"}${m.failed ? " askchat__msg--failed" : ""}`}>{m.content}</li>
-        ))}
+        {chat.map((m, i) =>
+          m.role === "card" ? null : (
+            <li key={i} className={`askchat__msg askchat__msg--${m.role === "user" ? "me" : "them"}${m.failed ? " askchat__msg--failed" : ""}`}>
+              {m.content}
+              {m.note && <small className="askchat__note">{m.note}</small>}
+            </li>
+          ),
+        )}
         {busy && (
           <li className="askchat__msg askchat__msg--them askchat__msg--wait">
             <span className="dots" aria-hidden="true"><i /><i /><i /></span>
@@ -196,14 +228,23 @@ function ChatPanel({ t, lang, chat, busy, onAsk }: { t: Copy["ask"]; lang: Lang;
           </li>
         )}
       </ol>
-      {chat.length === 0 && !busy && (
+      {chat.map((m, i) =>
+        m.role === "card" ? (
+          <section key={i} className="askchat__card" aria-label={v.ask.talkHead}>
+            <p className="askchat__cardhead">{v.ask.talkHead}</p>
+            <CallbackForm t={form} kind={m.kind} slots={t.slots} slotsLabel={t.slotsLabel} />
+          </section>
+        ) : null,
+      )}
+      {empty && !busy && !voiceMode && (
         <div className="starters" role="group" aria-label={t.typeLabel}>
-          {t.starters.map((q) => (
-            <button key={q} type="button" className="chip starters__chip" onClick={() => onAsk(q)} data-event="chat-starter">{q}</button>
+          {t.faqs.map(([q]) => (
+            <button key={q} type="button" className="chip starters__chip" onClick={() => handle(q)} data-event="chat-starter">{q}</button>
           ))}
+          <button type="button" className="chip starters__chip starters__chip--person" onClick={talk} data-event="chat-person">{v.ask.talk}</button>
         </div>
       )}
-      <form className="composer" onSubmit={submit} data-voice={voice}>
+      <form className="composer" onSubmit={(e) => { e.preventDefault(); handle(draft); }} data-voice={voice}>
         <label className="sr-only" htmlFor="chat-q">{t.typeLabel}</label>
         <textarea
           id="chat-q"
@@ -216,9 +257,9 @@ function ChatPanel({ t, lang, chat, busy, onAsk }: { t: Copy["ask"]; lang: Lang;
           disabled={voice === "rec" || voice === "working"}
           onChange={(e) => {
             setDraft(e.target.value);
-            if (voice !== "idle") setVoice("idle");
+            if (voice !== "idle" && voice !== "demo") setVoice("idle");
           }}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) submit(e); }}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handle(draft); } }}
         />
         {draft.trim() ? (
           <button className="composer__send" type="submit" disabled={busy} aria-label={t.typeSend} data-event="chat-send">
@@ -234,7 +275,7 @@ function ChatPanel({ t, lang, chat, busy, onAsk }: { t: Copy["ask"]; lang: Lang;
               onStop={({ reason, duration }) => {
                 if (reason === "mic-denied") {
                   keep.current = false;
-                  setVoice("unsupported");
+                  setVoice("demo");
                 }
                 stopNote(reason, duration);
               }}
@@ -242,42 +283,43 @@ function ChatPanel({ t, lang, chat, busy, onAsk }: { t: Copy["ask"]; lang: Lang;
           </span>
         )}
       </form>
-      <p className={`askchat__note${voice === "error" || voice === "unsupported" ? " askchat__note--warn" : ""}`} aria-live="polite">{status || t.chatNote}</p>
+      <p className={`askchat__note${voice === "unsupported" ? " askchat__note--warn" : ""}`} aria-live="polite">{status || t.chatNote}</p>
     </div>
   );
 }
 
-function ShareBody({ t, url }: { t: Copy["share"]; url: string }) {
+/** Share: one message she can edit, written for where she is, and one way to send it. */
+function ShareBody({ t, v, url }: { t: Copy["share"]; v: Copy["v3"]["share"]; url: string }) {
+  const section = useSyncExternalStore(subscribeSection, readSection, () => null);
+  const [text, setText] = useState(() => v[section ?? "home"]);
   const [note, setNote] = useState("");
-  const text = [t.lead, ...t.rows.map(([q, a]) => `${q} ${a}`)].join("\n");
-  const wa = `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`;
+  const full = `${text}\n${url}`;
+  const wa = `https://wa.me/?text=${encodeURIComponent(full)}`;
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   async function nativeShare() {
     try {
       await navigator.share({ text, url });
     } catch {
-      /* she closed the sheet */
+      /* she closed the share sheet */
     }
   }
   async function copy() {
     try {
-      await navigator.clipboard.writeText(`${text}\n${url}`);
+      await navigator.clipboard.writeText(full);
       setNote(t.copied);
     } catch {}
   }
 
   return (
     <div className="sharebody">
-      <p className="sharebody__lead">{t.lead}</p>
-      <dl className="sharebody__rows">
-        {t.rows.map(([q, a]) => (
-          <div key={q}><dt>{q}</dt><dd>{a}</dd></div>
-        ))}
-      </dl>
+      <label className="field">
+        <span>{v.lead}</span>
+        <textarea className="input input--area sharebody__msg" rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
       <div className="sharebody__actions">
-        {canShare && <button className="btn" type="button" onClick={nativeShare} data-event="share-native">{t.send}</button>}
-        <a className={canShare ? "btn btn--quiet" : "btn"} href={wa} target="_blank" rel="noopener" data-event="share-whatsapp">{t.whatsapp}</a>
+        <a className="btn" href={wa} target="_blank" rel="noopener" data-event="share-whatsapp">{t.whatsapp}</a>
+        {canShare && <button className="btn btn--quiet" type="button" onClick={nativeShare} data-event="share-native">{t.send}</button>}
         <button className="btn btn--quiet" type="button" onClick={copy} data-event="share-copy">{t.copy}</button>
       </div>
       <p className="callback__msg" aria-live="polite">{note}</p>
