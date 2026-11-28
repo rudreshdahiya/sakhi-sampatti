@@ -1,6 +1,6 @@
 # PRD: Women's Investing Homepage (prototype)
 
-Working name: **Sakhi** (a placeholder, see Open questions) · Owner: @rudresh · Draft v0.3, 28 Nov 2026 (second review: gender lens, mobile interaction)
+Working name: **Sakhi** (a placeholder, see Open questions) · Owner: @rudresh · Draft v0.4, 28 Nov 2026 (voice: recognise her skill, then extend it)
 Source of truth for the reasoning: *Women's Investing Homepage, Core Reasoning Doc* (28 Nov 2026). This PRD turns that reasoning into what the prototype must do.
 
 ---
@@ -129,6 +129,27 @@ Mutual fund vs PMS vs AIF, as swipe cards (Embla) with a counter, inside doors 3
 
 Sarvam's strength is Indian languages and voice, and voice notes are how many women already ask about money. Two places: the FAQ, and the S3 fit questions as a conversation. Guardrails: answers only from vetted FAQ content; no personalised "buy this" advice and never expected returns; hands over to a human when unsure. For the interview, a tightly scripted demo, not an open-ended bot.
 
+### 5.9 Voice (v0.4)
+
+**The core insight, true for women and not for men:** most women already manage money. They run the household budget to the last rupee, keep savings aside, buy gold at the right time and run kitty funds. Investing treats that skill as if it doesn't count, so she asks a man, and asking costs her: she gets explained to, she is asked "why do you need to know?", her savings stop being private, and she stays dependent. **The brand doesn't rescue her. It recognises a skill she already has, and extends it.**
+
+Rules for every line:
+- Affirm before you inform: start from what she already does well.
+- "आप", never "तुम". Never "don't worry", "it's easy", "even beginners", "ladies".
+- Her goals are her own: her home, her parents, her business, her retirement (children's education is one option, not the default; never shopping).
+- She decides. We explain, show and do the work.
+
+| | Line (EN) | Line (HI) |
+| --- | --- | --- |
+| Hero | You manage every rupee at home. Your investments are next. | घर का हर रुपया आप संभालती हैं। अब निवेश की बारी। |
+| S1 | You've been saving for years. Now let that saving grow, at your pace. | सालों से आप बचत कर रही हैं। अब वो बचत बढ़ भी सकती है, आपकी रफ़्तार से। |
+| S2 | You started investing on your own. Now see the whole picture on your own. | निवेश आपने ख़ुद शुरू किया। अब पूरी तस्वीर भी आपके हाथ में। |
+| S3 | You built this. Hand us the work; the decisions stay yours. | यह आपने बनाया है। काम हमें सौंपिए, फ़ैसले आपके रहेंगे। |
+| S4 | You decide. We'll brief you, not around you. | फ़ैसला आपका है। जानकारी भी सीधे आपको। |
+| Approver | She's checked this herself. Here's what you'd want to know. | उन्होंने यह ख़ुद जाँचा है। यहाँ वो सब है जो आप जानना चाहेंगे। |
+
+The hero chat keeps the friend but changes the ending: she asks once, he is kind but busy, and the last bubble is hers, "Got it, I'll sort it out": independence, not a rebuke.
+
 ## 6. Experience principles (from the reasoning doc)
 
 Speak to her, never down; her language, spoken style; value before any ask; trust as proof she can check, not scale; design for the approver; rehearse the bank step; nothing to download; honest about regular plans; never knock a competitor.
@@ -193,6 +214,8 @@ Prototype instrumentation: `data-event` attributes on every ask so analytics can
 3. Lead with the honest cost of regular plans, or stay quiet? Current position: be honest, in rupees.
 4. PL's registration numbers (SEBI PMS, AMFI ARN) for the proof block: needed from PL.
 5. "Women like her" (short videos and voice notes in her language) is left out of the prototype on purpose: it needs real women and real recordings, not stand-ins. When should it come in, and who records them?
+7. Can PL let an S3 client choose a woman advisor? Confirm before the page offers it.
+8. S1's "three short reels" need real recordings; until then door 1 goes straight to KYC or a reminder.
 6. In-app browsers: confirm share, `wa.me` and OTP autofill inside WhatsApp and Instagram, where most referred visits will open.
 
 ## 12. Milestones

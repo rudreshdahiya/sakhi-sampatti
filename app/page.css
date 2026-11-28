@@ -3,6 +3,7 @@
  * axes: light/sturdy-serif/warm · posture: committed (a marigold field in the hero and the reasoning notes) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: H, the hero carries a chat and a sample answer; the answer bubble is the one ink shape, so it reads first after the head */
 /* Hallmark · answered F7 · the round step numerals and the sample chip are tags and counters, not boxes; boxes take the card radius */
+/* Hallmark · copy: verbatim · the hero headline and the door lines are the client's own words (voice brief, 28 Nov) */
 /* Hallmark · dismissed 58 · windows holding the trust rows or the colophon risk statement run near 80 words: the five approver questions and the regulatory risk text are both required */
 @import url("./tokens.css");
 @import url("./base.css");
@@ -245,6 +246,9 @@ select.input { appearance: auto; }
 .journey li { counter-increment: j; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--space-md); align-items: start; padding: var(--space-sm) var(--space-md); background: var(--color-paper-2); border-radius: var(--radius-inner); }
 .journey li::before { content: counter(j); grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--color-field); font-weight: 600; }
 .journey li span { color: var(--color-ink-2); }
+.journey__label { font-weight: 600; margin-bottom: calc(-1 * var(--space-sm)); }
+.trust__approver { color: var(--color-ink-2); max-width: 30ch; }
+.bubble--done { margin-top: var(--space-2xs); }
 .door__proof b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); }
 .door__proof small { display: block; font-size: var(--text-sm); color: var(--color-muted); }
 .door__points { margin: 0; padding-left: var(--space-lg); display: grid; gap: var(--space-xs); }
@@ -335,7 +339,12 @@ select.input { appearance: auto; }
   .hero { min-height: 0; padding-block: var(--space-xl) var(--space-2xl); }
   .hero__inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "chat" "actions" "terms"; grid-template-rows: none; row-gap: var(--space-md); }
   .hero__lead { display: none; }
+  .hero h1 { font-size: 2.125rem; }
+  .hero { padding-block: var(--space-lg) var(--space-xl); }
   .chat { padding: var(--space-md); gap: var(--space-sm); font-size: var(--text-md); max-width: none; }
+  .chat__thread, .chat__answer { gap: var(--space-2xs); }
+  .bubble { padding: var(--space-xs) var(--space-sm); }
+  .chat__answer { padding-top: var(--space-sm); }
   .hero__actions { margin-top: 0; }
 
   .stage { padding-block: var(--space-2xl); }

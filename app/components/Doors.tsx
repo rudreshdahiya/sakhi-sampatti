@@ -89,6 +89,7 @@ export default function Doors({
       <div className="doors__panels">
         <section {...panel(0)}>
           <h3>{t.s1.head}</h3>
+          <p className="journey__label">{t.s1.journeyLabel}</p>
           <ol className="journey">
             {t.s1.journey.map(([title, body]) => (
               <li key={title}><b>{title}</b><span>{body}</span></li>

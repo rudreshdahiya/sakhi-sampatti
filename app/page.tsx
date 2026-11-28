@@ -114,6 +114,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div className="container trust">
             <div className="trust__head">
               <h2 id="trust-head">{t.trust.head}</h2>
+              <p className="trust__approver">{t.trust.approver}</p>
               <ShareButton label={t.trust.share} text={t.trust.shareText} url={shareUrl} copied={t.trust.copied} />
             </div>
             <dl className="rows">

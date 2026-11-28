@@ -6,7 +6,7 @@ import type { Lang } from "./copy";
 export const DEMO_OTP = "123456";
 export const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 export const MOBILE_RE = /^[6-9][0-9]{9}$/;
-export const GOALS = ["home", "education", "retirement", "unsure"] as const;
+export const GOALS = ["home", "parents", "business", "retirement", "education", "unsure"] as const;
 export type Goal = (typeof GOALS)[number] | "";
 
 export type Finding = { title: string; body: string };
@@ -24,16 +24,20 @@ export type Report = {
 
 const goalLines: Record<Lang, Record<Exclude<Goal, "">, Finding> & { none: Finding }> = {
   en: {
-    home: { title: "Your home goal", body: "A statement can’t say which fund is for what. Tell an advisor the amount and the year, and see how far these funds get you." },
+    parents: { title: "Your parents", body: "A statement can’t say which fund is for what. Tell an advisor what support you plan and when, and see how far these funds get you." },
+    business: { title: "Your business", body: "A statement can’t say which fund is for what. Tell an advisor what the business needs and when, and see how far these funds get you." },
+    home: { title: "Your own home", body: "A statement can’t say which fund is for what. Tell an advisor the amount and the year, and see how far these funds get you." },
     education: { title: "Your children’s education", body: "A statement can’t say which fund is for what. Tell an advisor the amount and the year, and see how far these funds get you." },
     retirement: { title: "Your retirement", body: "A statement can’t say which fund is for what. Tell an advisor when and how much, and see how far these funds get you." },
     unsure: { title: "Your goals", body: "Not sure yet is common. An advisor can help you name one or two, then check these funds against them." },
     none: { title: "Your goals", body: "A statement can’t see your goals. Tell us one, and the check measures your funds against it." },
   },
   hi: {
-    home: { title: "घर का लक्ष्य", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को रक़म और साल बताएँ, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
+    parents: { title: "माता-पिता", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को बताएँ आप कितनी मदद और कब सोच रही हैं, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
+    business: { title: "आपका बिज़नेस", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को बताएँ बिज़नेस को कितना और कब चाहिए, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
+    home: { title: "अपना घर", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को रक़म और साल बताएँ, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
     education: { title: "बच्चों की पढ़ाई", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को रक़म और साल बताएँ, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
-    retirement: { title: "रिटायरमेंट", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को कब और कितना बताएँ, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
+    retirement: { title: "आपका रिटायरमेंट", body: "स्टेटमेंट नहीं बताता कि कौन सा फ़ंड किसके लिए है। सलाहकार को कब और कितना बताएँ, और देखें ये फ़ंड कितनी दूर ले जाते हैं।" },
     unsure: { title: "आपके लक्ष्य", body: "अभी पक्का न होना आम है। सलाहकार एक-दो लक्ष्य तय करने में मदद कर सकते हैं, फिर इन फ़ंड को उनसे मिलाएँ।" },
     none: { title: "आपके लक्ष्य", body: "स्टेटमेंट आपके लक्ष्य नहीं देख सकता। एक लक्ष्य बताइए, जाँच आपके फ़ंड को उससे मापेगी।" },
   },
