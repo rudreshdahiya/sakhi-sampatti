@@ -4,6 +4,7 @@ import { LANGS, copy, isDeva, pickLang, type Lang } from "@/app/lib/copy";
 import { sampleReport } from "@/app/lib/sample";
 import HeardLines from "@/app/components/HeardLines";
 import VoiceButton from "@/app/components/VoiceButton";
+import Coach, { CoachReplay } from "@/app/components/Coach";
 import AdvisorMatch from "@/app/components/AdvisorMatch";
 import PrivateDoors from "@/app/components/PrivateDoors";
 import QuickReply, { PathBar } from "@/app/components/QuickReply";
@@ -59,7 +60,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="container nav__inner">
           <a className="wordmark" href={href({})} aria-label={t.nav.home}>{WORDMARK[lang]}</a>
           <div className="nav__links">
-            <a className="nav__signin nav__desk" href="#signin" data-event="nav-signin">{t.v3.signin}</a>
+            <a className="nav__signin" href="#signin" data-event="nav-signin" aria-label={t.v3.signin}>
+              <span className="nav__desk">{t.v3.signin}</span>
+              <span className="nav__phone" aria-hidden="true">{t.v3.signinShort}</span>
+            </a>
             <SheetButton name="ask" className="btn btn--quiet btn--nav nav__desk">{t.nav.ask}</SheetButton>
             <SheetButton name="share" className="btn btn--quiet btn--nav nav__desk">{t.nav.share}</SheetButton>
             <details className="settings">
@@ -77,7 +81,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   </div>
                 </div>
                 <ThemeSwitch t={t.nav} />
-                <a className="settings__signin" href="#signin">{t.v3.signin}</a>
+                <CoachReplay lang={lang} />
               </div>
             </details>
           </div>
@@ -93,7 +97,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <div className="hero__copy">
               <h1 id="hero-head" className="hero__head">{t.hero.head.split(/(?<=[.।])\s+/).map((part) => <span key={part} className="hero__headline">{part}</span>)}</h1>
               <p className="hero__line">{t.hero.line}</p>
-              <VoiceButton label={t.v3.voice.cta} sub={t.v3.voice.sub} />
+              <VoiceButton label={t.v3.voice.cta} sub={t.v3.voice.tapToSpeak} />
             </div>
             <HeardLines t={t.v3.heard} />
             <div className="hero__pick" id="where">
@@ -199,6 +203,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       <SheetHost ask={t.ask} share={t.share} form={t.form} quick={t.quick} v3={t.v3} shareUrl={shareUrl} lang={lang} />
       <TabBar t={t.bar} v={t.v3.bar} />
+      <Coach lang={lang} />
     </div>
   );
 }

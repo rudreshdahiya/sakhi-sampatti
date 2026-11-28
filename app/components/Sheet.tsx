@@ -18,8 +18,11 @@ export default function Sheet({
 
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null;
-    const first = panel.current?.querySelector<HTMLElement>("button, a[href], input, textarea, select, summary");
-    first?.focus();
+    // A field marked data-autofocus wins (the Ask box, so the phone keyboard opens); else the first control.
+    const first =
+      panel.current?.querySelector<HTMLElement>("[data-autofocus]") ??
+      panel.current?.querySelector<HTMLElement>("button, a[href], input, textarea, select, summary");
+    first?.focus({ preventScroll: true });
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", esc);
     document.documentElement.classList.add("sheet-open");

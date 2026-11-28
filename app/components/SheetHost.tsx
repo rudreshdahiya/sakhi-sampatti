@@ -78,6 +78,8 @@ function AskBody({ t, v, quick, form, lang, chat, setChat, start, onClose }: {
   const [busy, setBusy] = useState(false);
   const [voice, setVoice] = useState<Voice>("idle");
   const [pill, setPill] = useState(0);
+  const [bigRec, setBigRec] = useState(false); // recording started from the big "tap and speak" button
+  const started = useRef(0);
   const voiceMode = start === "voice";
   const log = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -158,6 +160,7 @@ function AskBody({ t, v, quick, form, lang, chat, setChat, start, onClose }: {
   }
 
   async function startNote() {
+    if (rec.current?.state === "recording") return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") return setVoice("unsupported");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -170,9 +173,11 @@ function AskBody({ t, v, quick, form, lang, chat, setChat, start, onClose }: {
         stream.getTracks().forEach((tr) => tr.stop());
         if (keep.current && chunks.length) transcribe(new Blob(chunks, { type: r.mimeType }));
         else setVoice("idle");
+        setBigRec(false);
       };
       rec.current = r;
       r.start();
+      started.current = Date.now();
       setVoice("rec");
       timer.current = window.setTimeout(() => {
         if (r.state === "recording") r.stop();
@@ -190,6 +195,13 @@ function AskBody({ t, v, quick, form, lang, chat, setChat, start, onClose }: {
     r.stop();
   }
 
+  /** The big button: tap to start, tap again to stop. */
+  function bigMic() {
+    if (voice === "rec") return stopNote("tap", Date.now() - started.current);
+    setBigRec(true);
+    startNote();
+  }
+
   const status =
     voice === "rec" ? t.voiceLimit :
     voice === "working" ? t.voiceWorking :
@@ -203,12 +215,32 @@ function AskBody({ t, v, quick, form, lang, chat, setChat, start, onClose }: {
       {(voiceMode || voice === "demo") && empty && (
         <div className="speak">
           <p className="speak__sub">{v.voice.sub}</p>
+          {voice !== "unsupported" && (
+            <button
+              type="button"
+              className={`bigmic${voice === "rec" ? " bigmic--rec" : ""}`}
+              onClick={bigMic}
+              disabled={voice === "working" || busy}
+              aria-pressed={voice === "rec"}
+              data-event="voice-bigmic"
+            >
+              <span className="bigmic__icon" aria-hidden="true">
+                {voice === "rec" ? (
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2" /></svg>
+                ) : (
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+                )}
+              </span>
+              <span className="bigmic__label">{voice === "rec" ? v.voice.tapToStop : voice === "working" ? t.voiceWorking : v.voice.tapToSpeak}</span>
+            </button>
+          )}
           <p className="speak__try">{v.voice.tryLabel}</p>
           <div className="starters">
             {v.voice.tries.map((q) => (
               <button key={q} type="button" className="chip starters__chip" onClick={() => handle(q)} data-event="voice-try">“{q}”</button>
             ))}
           </div>
+          <button type="button" className="speak__or" onClick={() => input.current?.focus()} data-event="voice-or-type">{v.voice.orType}</button>
         </div>
       )}
       <ol className="askchat__log" ref={log} aria-live="polite">
@@ -249,11 +281,13 @@ function AskBody({ t, v, quick, form, lang, chat, setChat, start, onClose }: {
         <textarea
           id="chat-q"
           ref={input}
+          data-autofocus={!voiceMode || undefined}
+          enterKeyHint="send"
           className="composer__input"
           rows={1}
           maxLength={1000}
           value={draft}
-          placeholder={voice === "rec" ? "" : t.typeLabel}
+          placeholder={voice === "rec" ? "" : v.voice.placeholder}
           disabled={voice === "rec" || voice === "working"}
           onChange={(e) => {
             setDraft(e.target.value);
@@ -270,7 +304,7 @@ function AskBody({ t, v, quick, form, lang, chat, setChat, start, onClose }: {
             <MicPill
               key={pill}
               ariaLabel={t.voiceStart}
-              disabled={busy || voice === "working" || voice === "unsupported"}
+              disabled={busy || voice === "working" || voice === "unsupported" || bigRec}
               onStart={() => { startNote(); }}
               onStop={({ reason, duration }) => {
                 if (reason === "mic-denied") {
