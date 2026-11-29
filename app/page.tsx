@@ -5,6 +5,7 @@ import { sampleReport } from "@/app/lib/sample";
 import HeardLines from "@/app/components/HeardLines";
 import VoiceButton from "@/app/components/VoiceButton";
 import Coach, { CoachReplay } from "@/app/components/Coach";
+import { COMMUNITY } from "@/app/lib/community";
 import AdvisorMatch from "@/app/components/AdvisorMatch";
 import PrivateDoors from "@/app/components/PrivateDoors";
 import QuickReply, { PathBar } from "@/app/components/QuickReply";
@@ -65,7 +66,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               <span className="nav__phone" aria-hidden="true">{t.v3.signinShort}</span>
             </a>
             <SheetButton name="ask" className="btn btn--quiet btn--nav nav__desk">{t.nav.ask}</SheetButton>
-            <SheetButton name="share" className="btn btn--quiet btn--nav nav__desk">{t.nav.share}</SheetButton>
+            <SheetButton name="community" className="btn btn--quiet btn--nav nav__desk">{COMMUNITY[lang].tab}</SheetButton>
             <details className="settings">
               <summary className="settings__btn" aria-label={`${t.nav.language}: ${LANGS.find((l) => l.code === lang)!.label}. ${t.nav.settings}`}>
                 <span className="settings__lang" lang={htmlLang}>{LANGS.find((l) => l.code === lang)!.label}</span>
@@ -202,7 +203,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       </footer>
 
       <SheetHost ask={t.ask} share={t.share} form={t.form} quick={t.quick} v3={t.v3} shareUrl={shareUrl} lang={lang} />
-      <TabBar t={t.bar} v={t.v3.bar} />
+      <TabBar t={t.bar} v={t.v3.bar} community={COMMUNITY[lang].tab} />
       <Coach lang={lang} />
     </div>
   );

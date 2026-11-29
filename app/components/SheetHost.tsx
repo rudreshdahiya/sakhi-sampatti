@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { readIntent } from "@/app/lib/intent";
 import { MicPill } from "@/app/components/ui";
 import { PathCards } from "./QuickReply";
+import { COMMUNITY } from "@/app/lib/community";
+import Community from "@/app/components/Community";
 import CallbackForm from "./CallbackForm";
 import Sheet from "./Sheet";
 
@@ -45,6 +47,13 @@ export default function SheetHost({ ask, share, form, quick, v3, shareUrl, lang 
     return (
       <Sheet title={quick.q} closeLabel={ask.close} onClose={close}>
         <PathCards t={quick} onPick={close} compact />
+      </Sheet>
+    );
+  }
+  if (open.name === "community") {
+    return (
+      <Sheet title={COMMUNITY[lang].title} closeLabel={ask.close} onClose={close}>
+        <Community lang={lang} onShare={() => setOpen({ name: "share" })} />
       </Sheet>
     );
   }

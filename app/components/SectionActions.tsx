@@ -55,7 +55,7 @@ export function PrivateAction({ label }: { label: string }) {
 }
 
 /** Opens a sheet from anywhere that renders on the server (nav buttons). */
-export function SheetButton({ name, className, children }: { name: "ask" | "share"; className?: string; children: React.ReactNode }) {
+export function SheetButton({ name, className, children }: { name: "ask" | "share" | "community"; className?: string; children: React.ReactNode }) {
   return (
     <button type="button" className={className} onClick={() => openSheet({ name })} data-event={`nav-${name}`}>
       {children}

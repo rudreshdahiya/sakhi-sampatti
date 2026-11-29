@@ -1,7 +1,7 @@
 // Small client-side event bus between the islands on the page (sheets, bar, quick reply).
 import type { Section } from "./copy";
 
-export type SheetName = "ask" | "share" | "paths";
+export type SheetName = "ask" | "share" | "paths" | "community";
 export type AskTab = "type" | "voice" | "call";
 export type SheetDetail = { name: SheetName; tab?: AskTab; kind?: "call" | "remind" | "advisor" | "private" };
 

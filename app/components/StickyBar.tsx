@@ -13,7 +13,7 @@ const I = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "
  * Share: send it to someone she trusts. Each section's own next step lives in the section, not here.
  * Steps aside while she types in a form on the page, so it never covers the keyboard.
  */
-export default function TabBar({ t, v }: { t: Copy["bar"]; v: Copy["v3"]["bar"] }) {
+export default function TabBar({ t, v, community }: { t: Copy["bar"]; v: Copy["v3"]["bar"]; community: string }) {
   const [typing, setTyping] = useState(false);
   const section = useSyncExternalStore(subscribeSection, readSection, () => null);
 
@@ -39,13 +39,13 @@ export default function TabBar({ t, v }: { t: Copy["bar"]; v: Copy["v3"]["bar"] 
         <svg {...I} aria-hidden="true"><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="M8.5 6H14a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h5.5" /></svg>
         <span>{t.paths}</span>
       </button>
-      <button type="button" className="tabbar__tab tabbar__tab--ask" onClick={() => openSheet({ name: "ask" })} data-event="tab-ask">
+      <button type="button" className="tabbar__tab tabbar__tab--ask" onClick={() => openSheet({ name: "ask", tab: "voice" })} data-event="tab-ask">
         <svg {...I} aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
         <span>{v.ask}</span>
       </button>
-      <button type="button" className="tabbar__tab" onClick={() => openSheet({ name: "share" })} aria-label={t.share} data-event="tab-share">
-        <svg {...I} aria-hidden="true"><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3" /></svg>
-        <span>{t.shareShort}</span>
+      <button type="button" className="tabbar__tab" onClick={() => openSheet({ name: "community" })} data-event="tab-community">
+        <svg {...I} aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="17" cy="9" r="2.4" /><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5" /></svg>
+        <span>{community}</span>
       </button>
     </nav>
   );

@@ -173,6 +173,28 @@ The whole page is one story: she figured it out. Mobile first at 375px; each sec
 
 **Rules kept:** registration numbers stay placeholders ("ARN-XXXXXX (sample)"); no "switch to direct" pitch anywhere; tap states on every tappable element; peek-ahead on carousels; primary actions in the thumb zone.
 
+### 5.11 Community (prototype with sample posts)
+
+**What:** a feed where women at every stage and SEBI-registered experts talk to each other. Open to everyone, PL client or not.
+
+**Why:** trust for S1 and S2. Seeing women like her (Rekha who just did KYC, Meghna who found overlapping funds) makes the first step feel normal. A regulated expert standing behind the answer makes it safe. Pattern borrowed from investing apps' social tabs, but built for questions and learning, not trade calls.
+
+**In the prototype (`app/components/Community.tsx`, copy in `app/lib/community.ts`):**
+- An ask box at the top. Her question appears in the Women like you tab, marked "an expert checks the replies, usually within a day".
+- **Experts tab:** a member's question (who asked, her stage), answered by a SEBI-registered adviser with a SEBI RIA badge. Follow, Helpful, reply count.
+- **Women like you tab:** members' posts tagged with stage and city. The top reply shows, and an expert's reply carries "Checked by a SEBI-registered expert".
+- Rules line: no selling, no tips, no personal details; every expert's registration can be checked on sebi.gov.in.
+- Share sits at the bottom ("send Sakhi Sampatti to someone you trust").
+- All posts, names and counts are sample content, labelled as such. Nothing is saved or sent.
+
+**Deliberately left out:** trade calls, P&L cards, stock tips. They suit a trader's feed but would break the "no tips" promise and scare S1.
+
+**To build for real:** sign-in to post; moderation queue (who, how fast); expert onboarding with registration number shown and checked; keeping expert answers general so they are not personal advice under SEBI rules; whether women-only posting; whether checked answers feed the Ask assistant.
+
+**Navigation after this change:**
+- Phones: bottom bar Home · My path · Ask (mic) · Community. The home mic button is hidden because the bar's mic does the same job; Ask from the bar opens the voice view.
+- Laptop: no bottom bar. Nav: Sign in · Ask · Community · language. The home "Just Speak" button stays, as the laptop's only mic entry on the page.
+
 ## 6. Experience principles (from the reasoning doc)
 
 Speak to her, never down; her language, spoken style; value before any ask; trust as proof she can check, not scale; design for the approver; rehearse the bank step; nothing to download; honest about regular plans; never knock a competitor.
